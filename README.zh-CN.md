@@ -545,6 +545,12 @@ npm run audit:session -- --json      # 机器可读
 
 另一半是 `judgeFaceRepeat`：一段回复里同一个脸用了两次，或者把上一段用过的脸又带过来，就会收到一条通知。每场两次，`faceCheck: false` 可关。
 
+### 面板
+
+`mmk expand` 不是这个包给浏览器的唯一东西。宿主有 `webServer` 服务时，插件会 serve 一个 `/mmk/panel.js`，并往首页加一个 `<script defer>`：角落的按钮点开是当前状态、七个设置、渲染好的提示段落，以及一个「这段话会不会被拒」的检查框。它能写的设置是一张固定表 —— `locale`、`moe`、`kaomojiRotate`、`kaomojiFloor`、`corpusBrief`、`emojiCheck`、`selfCheck` —— 表外的键按名字拒绝，不会悄悄丢掉；写入只认同源，配置文件先写兄弟文件再改名，避免下一步读到写了一半的 JSON。
+
+没有 web 界面的宿主拿不到面板，也收不到警告：`webServer` 是通过 `ctx.get` 要的，所以插件装载起来和这个功能出现之前一模一样。
+
 ### 语料随规则一起走
 
 只以文件形式存在、没人读的语料，只是一次下载。现在每一步都带上 `renderCorpusBrief` 生成的一小段：两本书量出来的形状（句长与段长中位、对白占比、套语次数、每千句里「不是……而是」出现几次），以及从书里留下的三句，和调色板同一个时钟轮换。它 250 到 350 字符，`corpusBrief: false` 可关，`corpusSamples` 决定带几句。摘句取自正文，不取前言、后记与脚注——前言里的一句话是在介绍这本书，不是它走路的姿势。

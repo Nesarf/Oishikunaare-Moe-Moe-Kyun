@@ -53,7 +53,7 @@ const check = (label, fn) => {
  * `registry` stands in for whatever `ctx.get('agentPresets')` answers - the roster of presets, or
  * `undefined` on a deployment that has none, which is the degradation this harness has to exercise.
  */
-function makeHost(registry) {
+function makeHost(registry, web) {
   const listeners = new Map();
   const logs = [];
   const sections = [];
@@ -66,7 +66,11 @@ function makeHost(registry) {
       fn();
       return () => {};
     },
-    get: (name) => (name === 'agentPresets' ? registry : undefined),
+    get: (name) => {
+      if (name === 'agentPresets') return registry;
+      if (name === 'webServer') return web;
+      return undefined;
+    },
     on(event, handler) {
       const list = listeners.get(event) ?? [];
       list.push(handler);
@@ -860,6 +864,120 @@ check('both READMEs quote the palette ceiling the build actually prints', async 
   for (const text of [zh, en]) {
     assert.ok(!/default 140|\u9ED8\u8BA4 140/.test(text), 'the old "140" default is gone from both READMEs');
   }
+});
+
+/**
+ * A stand-in for the host's web surface: it records the routes and the index hook, and drives one
+ * request through a route the way the host's dispatcher would.
+ *
+ * The request and response are the smallest pair the handlers actually touch - method and headers on
+ * one side, writeHead and end on the other - so a handler that starts depending on something else
+ * fails here rather than in someone's browser.
+ */
+function makeWeb() {
+  const routes = new Map();
+  const taps = [];
+  const web = {
+    register: (route) => {
+      routes.set(route.path, route);
+      return () => routes.delete(route.path);
+    },
+    tapIndex: (fn) => {
+      taps.push(fn);
+      return () => {};
+    },
+  };
+  return {
+    web,
+    routes,
+    taps,
+    async call(routePath, options = {}) {
+      const route = routes.get(routePath);
+      assert.ok(route !== undefined, `route ${routePath} should be registered`);
+      const method = options.method ?? 'GET';
+      const payload = options.body === undefined ? '' : JSON.stringify(options.body);
+      const chunks = payload === '' ? [] : [Buffer.from(payload, 'utf8')];
+      const req = {
+        method,
+        headers: options.headers ?? {},
+        on(event, handler) {
+          if (event === 'data') for (const chunk of chunks) handler(chunk);
+          if (event === 'end') handler();
+          return req;
+        },
+        destroy() {},
+      };
+      const res = {
+        status: 0,
+        headers: {},
+        body: '',
+        headersSent: false,
+        writeHead(status, headers) {
+          this.status = status;
+          this.headers = headers ?? {};
+          this.headersSent = true;
+        },
+        end(text) {
+          this.body = text === undefined ? '' : String(text);
+        },
+      };
+      await route.handler(req, res);
+      return { status: res.status, headers: res.headers, body: res.body === '' ? null : JSON.parse(res.body) };
+    },
+  };
+}
+
+const JSON_HEADERS = { 'content-type': 'application/json' };
+
+check('the web panel serves its routes and refuses a key it does not own', async () => {
+  const web = makeWeb();
+  const home = tempHome({ locale: 'zh', kaomojiLibraryMax: 4 });
+  const host = makeHost(undefined, web.web);
+  mod.apply(host.ctx, { home, shippedLibrary: SHIPPED });
+  assert.equal(web.taps.length, 1, 'the index hook is installed once');
+
+  const html = web.taps[0]('<html><body></body></html>');
+  assert.ok(html.includes('/mmk/panel.js'), 'the tag reaches the index');
+  assert.equal(web.taps[0](html), html, 'a second render does not add it twice');
+
+  const state = await web.call('/mmk/api/state');
+  assert.equal(state.status, 200, 'state answers');
+  assert.equal(state.body.locale, 'zh', 'and reports the configured language');
+  assert.ok(state.body.fields.some((field) => field.key === 'kaomojiRotate'), 'the writable settings are listed');
+  assert.ok(state.body.chars > 1000, 'the section size is measured, not guessed');
+
+  const preview = await web.call('/mmk/api/preview');
+  assert.ok(preview.body.text.includes('\u3010\u8BED\u6599\u00B7\u884C\u6587\u3011'), 'the preview is the section the next step sends');
+
+  const clean = await web.call('/mmk/api/check', { method: 'POST', headers: JSON_HEADERS, body: { text: 'plain prose, nothing to refuse' } });
+  assert.equal(clean.body.clean, true, 'clean prose passes');
+  const dirty = await web.call('/mmk/api/check', { method: 'POST', headers: JSON_HEADERS, body: { text: `bad ${CHECK}` } });
+  assert.equal(dirty.body.clean, false, 'a judgement glyph is caught');
+  assert.ok(dirty.body.glyphs.length === 1, 'and named');
+
+  const refused = await web.call('/mmk/api/config', { method: 'POST', headers: JSON_HEADERS, body: { notAKey: 1 } });
+  assert.equal(refused.status, 400, 'a key the panel does not own is refused');
+  assert.ok(String(refused.body.error).includes('notAKey'), 'and the refusal names it');
+
+  const forged = await web.call('/mmk/api/config', {
+    method: 'POST',
+    headers: { ...JSON_HEADERS, origin: 'https://example.invalid' },
+    body: { kaomojiRotate: 'hour' },
+  });
+  assert.equal(forged.status, 403, 'a cross-origin write is refused');
+
+  const accepted = await web.call('/mmk/api/config', { method: 'POST', headers: JSON_HEADERS, body: { kaomojiRotate: 'hour' } });
+  assert.equal(accepted.status, 200, 'a known key is accepted');
+  const written = JSON.parse(fs.readFileSync(path.join(home, 'agent-house-rules.json'), 'utf8'));
+  assert.equal(written.kaomojiRotate, 'hour', 'and lands in the configuration file');
+  assert.equal(written.locale, 'zh', 'without dropping what was already there');
+});
+
+check('the panel stays absent when the host has no web surface', async () => {
+  const host = makeHost(undefined, undefined);
+  mod.apply(host.ctx, { home: tempHome({ locale: 'zh' }), shippedLibrary: SHIPPED });
+  assert.equal(host.logs.filter((line) => line.includes('web panel')).length, 0, 'nothing is announced');
+  assert.equal(host.logs.filter((line) => line.startsWith('warn:')).length, 0, 'and nothing is warned about');
 });
 
 for (const { label, fn } of pending) {

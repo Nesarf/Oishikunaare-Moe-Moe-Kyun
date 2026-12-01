@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.85.0 - 2026-11-27
+
+- **Nothing showed what the plugin was doing without reading a JSON file.** Seventeen settings were
+  documented and only editable by hand; the prompt section was seventeen thousand characters nobody
+  could look at; the checker existed as `mmk check` for a terminal. The plugin now serves a panel at
+  `/mmk/panel.js` over the host's own web surface: the state, seven of the settings with their real
+  types, the rendered section as the next step will send it, and a box that answers whether a paragraph
+  would be refused.
+- **`webServer` is asked for, never required.** It is reached through `ctx.get` like `agentPresets`, so
+  a CLI run or another harness keeps exactly the behaviour it had - no panel, no warning, no failed
+  load. The exported `inject` still names only `systemPrompt`.
+- **The panel writes seven keys and refuses the rest by name.** A convenience that can write any key is
+  a second configuration surface nobody documented, so the field table is the whole write path: a
+  choice is checked against its options, a number against a range, a boolean against being a boolean,
+  and an unknown key comes back in the error text instead of being dropped. The file is written to a
+  sibling and renamed into place, because a truncated configuration is read by the resolver on the next
+  step and falls back to the packaged rules for every session on that host.
+- **Writes are same-origin only.** `POST /mmk/api/config` refuses a request whose `Origin` names another
+  host, and the browser sends `credentials: same-origin`. Reads stay open, because they answer with what
+  the prompt already contains.
+- **The panel is one static file, not a build target.** This package builds `lib/index.js` by copying
+  `src/index.js`, so browser code has no bundler to pass through: `assets/web-panel.js` is what the
+  browser runs and what the test reads, kept ASCII so `check:ascii` keeps meaning what it means.
+
 ## 0.84.2 - 2026-11-27
 
 - **The corpus brief never reached a single prompt.** `apply()` called `makeRulesResolver` without a

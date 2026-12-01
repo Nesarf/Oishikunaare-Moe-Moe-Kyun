@@ -677,6 +677,19 @@ is what keeps a prompt prefix cacheable. The other half is `judgeFaceRepeat`: a 
 face twice, or carries one over from the reply before it, gets a notice. Two per session, and
 `faceCheck: false` turns it off.
 
+### The panel
+
+`mmk expand` is not the only thing this package offers a browser. When the host has a `webServer`
+service, the plugin serves `/mmk/panel.js` and adds one `<script defer>` tag to the index: a corner
+button that opens the state, seven of the settings, the rendered prompt section, and a box that answers
+whether a paragraph would be refused. The settings it writes are a fixed list - `locale`, `moe`,
+`kaomojiRotate`, `kaomojiFloor`, `corpusBrief`, `emojiCheck`, `selfCheck` - and any other key is refused
+by name rather than silently dropped; writes are same-origin only, and the file is replaced by rename so
+a half-written configuration is never what the next step reads.
+
+A host without a web surface gets no panel and no warning: `webServer` is reached through `ctx.get`, so
+the plugin loads exactly as it did before this existed.
+
 ### The corpora ride with the rules
 
 A corpus that only exists as a file nobody reads is a download, not a reference. Every step now carries
