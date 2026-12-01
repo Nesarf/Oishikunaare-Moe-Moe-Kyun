@@ -28,7 +28,7 @@
   #mmk-fab:active { cursor: grabbing; }
   #mmk-fab:hover { transform: translateY(-1px) scale(1.04); box-shadow: 0 10px 26px rgba(38, 22, 104, .58); }
   #mmk-fab[aria-expanded="true"] { background: linear-gradient(140deg, #8f7dff, #4b3fbf); }
-  .mmk-panel { position: absolute; left: 0; bottom: 58px; width: 372px; max-height: min(72vh, 660px);
+  .mmk-panel { position: fixed; left: 0; top: 0; width: 372px; max-height: min(72vh, 660px);
     display: none; flex-direction: column; overflow: hidden; border-radius: 14px;
     background: color-mix(in srgb, var(--mmk-bg, #14111f) 92%, transparent);
     border: 1px solid rgba(122, 104, 232, .34);
@@ -315,13 +315,21 @@
   function placePanel() {
     var panel = root.querySelector('.mmk-panel');
     if (!panel || panel.getAttribute('data-open') !== 'true') return;
+    // Positioned from the button's own rectangle rather than from a parent box: the panel is fixed to
+    // the viewport so no ancestor's overflow, transform or sizing can crop or displace it, and a host
+    // that wraps the body in something scrollable cannot move the button without moving the panel.
     var rect = root.getBoundingClientRect();
-    var onRight = rect.left > window.innerWidth / 2;
-    var below = rect.top < window.innerHeight / 2;
-    panel.style.left = onRight ? '' : '0';
-    panel.style.right = onRight ? '0' : '';
-    panel.style.top = below ? '58px' : '';
-    panel.style.bottom = below ? '' : '58px';
+    var width = panel.offsetWidth || 372;
+    var height = panel.offsetHeight || 320;
+    var margin = 8;
+    var left = rect.left;
+    if (left + width > window.innerWidth - margin) left = window.innerWidth - width - margin;
+    if (left < margin) left = margin;
+    var top = rect.top > window.innerHeight / 2 ? rect.top - height - 10 : rect.bottom + 10;
+    if (top < margin) top = margin;
+    if (top + height > window.innerHeight - margin) top = Math.max(margin, window.innerHeight - height - margin);
+    panel.style.left = Math.round(left) + 'px';
+    panel.style.top = Math.round(top) + 'px';
   }
 
   function makeDraggable() {
@@ -407,7 +415,20 @@
         ]),
         el('div', { class: 'mmk-body' }, [el('div', { class: 'mmk-empty', text: '\u8BFB\u53D6\u4E2D\u2026' })]),
       ]),
-      el('button', { id: 'mmk-fab', 'aria-expanded': 'false', title: 'MMK', text: '\u840C' }),
+      el('button', {
+        id: 'mmk-fab',
+        'aria-expanded': 'false',
+        title: 'MMK',
+        text: '\u840C',
+        // Inline, not only a class rule. The host ships its own button styles, and on this machine they
+        // win: the button came out as a rounded square instead of a circle, which is the visible sign
+        // that a rule of mine lost. What the button *is* cannot depend on that race.
+        style: 'width:46px;height:46px;padding:0;margin:0;border:0;border-radius:50%;cursor:grab;'
+          + 'background:linear-gradient(140deg,#6a5acd,#3b2f8f);color:#fff;'
+          + 'box-shadow:0 8px 22px rgba(38,22,104,.48);'
+          + 'display:flex;align-items:center;justify-content:center;'
+          + 'font:600 16px/1 system-ui,sans-serif;',
+      }),
     ]);
     document.body.appendChild(root);
     restorePosition();

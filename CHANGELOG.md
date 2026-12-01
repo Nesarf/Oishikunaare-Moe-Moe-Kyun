@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.85.3 - 2026-12-01
+
+- **The host's own button styles won over the panel's.** On this machine the button came out as a
+  rounded square where the stylesheet asked for a circle - the visible sign that a rule of ours was
+  losing a specificity fight we did not know was happening. The button's dimensions, radius, background
+  and layout are inline attributes now: a class rule can be outranked by anything, an inline style only
+  by `!important`, and a button that does not look like the button it is cannot be trusted to behave
+  like it either.
+- **The panel is fixed to the viewport and placed from the button's own rectangle.** It used to be
+  absolutely positioned inside the button's wrapper, which inherits whatever the host does to the body:
+  an `overflow`, a `transform`, or a scroll container moves or crops it. `placePanel` now reads
+  `getBoundingClientRect()` and writes `left`/`top` in viewport coordinates, clamped so the panel stays
+  on screen whichever corner the button was dragged to.
+
 ## 0.85.2 - 2026-12-01
 
 - **A press on the panel button could be read as a drag, and then nothing happened.** The threshold was
