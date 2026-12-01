@@ -328,12 +328,15 @@
     var fab = root.querySelector('#mmk-fab');
     var panel = root.querySelector('.mmk-panel');
     var drag = null;
+    var suppressClick = false;
 
     function toggle() {
       var next = panel.getAttribute('data-open') !== 'true';
       open(next);
       placePanel();
-      if (next && state === null) refresh();
+      // Refreshed on every open, not only the first: a request that failed while the page was still
+      // settling would otherwise leave the panel saying so forever, with no way to ask again.
+      if (next) refresh();
     }
 
     fab.addEventListener('pointerdown', function (event) {
@@ -345,7 +348,9 @@
 
     fab.addEventListener('pointermove', function (event) {
       if (drag === null) return;
-      if (!drag.moved && (Math.abs(event.clientX - drag.x0) > 3 || Math.abs(event.clientY - drag.y0) > 3)) {
+      // Six pixels, not three: a hand resting on a button moves more than three pixels between press
+      // and release on a high-DPI pointer, and every one of those presses was being read as a drag.
+      if (!drag.moved && (Math.abs(event.clientX - drag.x0) > 6 || Math.abs(event.clientY - drag.y0) > 6)) {
         drag.moved = true;
       }
       var left = Math.max(4, Math.min(window.innerWidth - 54, event.clientX - drag.dx));
@@ -363,13 +368,28 @@
       drag = null;
       try { fab.releasePointerCapture(event.pointerId); } catch (error) { /* already released */ }
       if (moved) {
+        // A drag is not a press, but the browser still delivers a click after it. The flag is read
+        // and cleared by the click handler below, which is where the panel is actually toggled.
+        suppressClick = true;
         savePosition();
+      }
+    });
+
+    fab.addEventListener('pointercancel', function () {
+      drag = null;
+      suppressClick = true;
+    });
+
+    // The toggle runs on `click`, which the browser guarantees after a press on the button even when
+    // a pointerup went somewhere else. `pointerup` keeps only the drag half of the gesture.
+    fab.addEventListener('click', function () {
+      if (suppressClick) {
+        suppressClick = false;
         return;
       }
       toggle();
     });
 
-    fab.addEventListener('pointercancel', function () { drag = null; });
     window.addEventListener('resize', placePanel);
   }
 

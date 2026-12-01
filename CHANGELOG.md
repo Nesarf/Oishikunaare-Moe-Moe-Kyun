@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.85.2 - 2026-12-01
+
+- **A press on the panel button could be read as a drag, and then nothing happened.** The threshold was
+  three pixels, which a hand resting on a button exceeds on a high-DPI pointer: the gesture was
+  classified as a drag, the release saved a position instead of opening the panel, and the button
+  looked dead. Six pixels now, and the toggle moved onto `click`, which the browser delivers after a
+  press even when a `pointerup` went somewhere else; `pointerup` keeps only the drag half.
+- **The panel refreshes on every open.** It refreshed only while it had never loaded, so a request that
+  failed while the page was still settling left it reporting the failure forever, with no way to ask
+  again.
+- **The whole panel was exercised without a browser.** A stand-in DOM of about a hundred lines drives
+  `mount()`, dispatches the press, and prints the tree it produced - which is how the two faults above
+  were separated from a third possibility (a rendering bug) that turned out not to exist.
+
 ## 0.85.1 - 2026-12-01
 
 - **The panel's button landed on top of the whale widget.** That plugin roots itself at
