@@ -973,6 +973,26 @@ check('the web panel serves its routes and refuses a key it does not own', async
   assert.equal(written.locale, 'zh', 'without dropping what was already there');
 });
 
+// The host that matters on this machine offers the surface on the app plane, so a plugin's own scope
+// cannot see it with `ctx.get`: the whale widget next to this one registers through `ctx.inject` and
+// answers 401, while the same route asked for through `ctx.get` is a 404. This drives that path.
+check('the panel reaches a web surface that is only offered through inject', async () => {
+  const web = makeWeb();
+  const declared = [];
+  const host = makeHost(undefined, undefined);
+  host.ctx.inject = (names, callback) => {
+    declared.push(names);
+    if (Array.isArray(names) && names.includes('webServer')) {
+      callback({ webServer: web.web, effect: () => {} });
+    }
+  };
+  mod.apply(host.ctx, { home: tempHome({ locale: 'zh', kaomojiLibraryMax: 4 }), shippedLibrary: SHIPPED });
+  assert.deepEqual(declared, [['webServer']], 'the dependency is declared rather than assumed');
+  assert.ok(web.routes.has('/mmk/panel.js'), 'the routes land on the injected surface');
+  assert.equal(web.taps.length, 1, 'and so does the index hook');
+  assert.ok(host.logs.some((line) => line.includes('web panel on')), 'the boot line reports it');
+});
+
 check('the panel stays absent when the host has no web surface', async () => {
   const host = makeHost(undefined, undefined);
   mod.apply(host.ctx, { home: tempHome({ locale: 'zh' }), shippedLibrary: SHIPPED });

@@ -23,6 +23,14 @@
 - **The panel is one static file, not a build target.** This package builds `lib/index.js` by copying
   `src/index.js`, so browser code has no bundler to pass through: `assets/web-panel.js` is what the
   browser runs and what the test reads, kept ASCII so `check:ascii` keeps meaning what it means.
+- **The first version of it was a 404 on the host it was written for.** `webServer` lives on the app
+  plane, and a plugin's own scope cannot see it with `ctx.get`, so no route was ever registered. The
+  evidence was next door: the whale widget registers through `ctx.inject` and its route answers 401 -
+  its own trust fence, which means the route exists - while the same route asked for through `ctx.get`
+  answers 404. Both ways are tried now: a surface handed in directly is used without waiting, and
+  otherwise the dependency is declared and the routes go on the context it hands back. A test drives
+  the declare path with a context that has `inject` and no `get`, because that is the shape of the host
+  this was written against.
 
 ## 0.84.2 - 2026-11-27
 
