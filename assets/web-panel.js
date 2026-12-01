@@ -17,17 +17,18 @@
   var state = null;
 
   var CSS = `
-  #mmk-root { position: fixed; right: 18px; bottom: 18px; z-index: 2147483000;
+  #mmk-root { position: fixed; left: 18px; bottom: 18px; z-index: 2147483000;
     font: 13px/1.55 "Segoe UI", "Hiragino Sans", "Noto Sans SC", system-ui, sans-serif;
-    color: var(--mmk-text, #ece9ff); }
-  #mmk-fab { width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: pointer;
+    color: var(--mmk-text, #ece9ff); touch-action: none; }
+  #mmk-fab { width: 46px; height: 46px; border-radius: 50%; border: 0; cursor: grab;
     background: linear-gradient(140deg, #6a5acd, #3b2f8f); color: #fff;
     box-shadow: 0 8px 22px rgba(38, 22, 104, .48);
     display: flex; align-items: center; justify-content: center;
     font: 600 16px/1 inherit; transition: transform .15s ease, box-shadow .15s ease; }
+  #mmk-fab:active { cursor: grabbing; }
   #mmk-fab:hover { transform: translateY(-1px) scale(1.04); box-shadow: 0 10px 26px rgba(38, 22, 104, .58); }
   #mmk-fab[aria-expanded="true"] { background: linear-gradient(140deg, #8f7dff, #4b3fbf); }
-  .mmk-panel { position: fixed; right: 18px; bottom: 76px; width: 372px; max-height: min(72vh, 660px);
+  .mmk-panel { position: absolute; left: 0; bottom: 58px; width: 372px; max-height: min(72vh, 660px);
     display: none; flex-direction: column; overflow: hidden; border-radius: 14px;
     background: color-mix(in srgb, var(--mmk-bg, #14111f) 92%, transparent);
     border: 1px solid rgba(122, 104, 232, .34);
@@ -278,6 +279,100 @@
     fab.setAttribute('aria-expanded', open ? 'true' : 'false');
   }
 
+  // The host may already own a corner. The whale widget sits at `right: 0; bottom: 0` and grows to
+  // 625px on a large window, so any fixed spot is a collision waiting for the next screen size. The
+  // button is draggable instead and the position is remembered; the panel opens on whichever side of
+  // the button has room - above it when the button sits in the lower half, below it otherwise.
+  var POSITION_KEY = 'mmk.panel.position';
+
+  function restorePosition() {
+    var saved = null;
+    try {
+      saved = JSON.parse(window.localStorage.getItem(POSITION_KEY) || 'null');
+    } catch (error) {
+      saved = null;
+    }
+    if (!saved || typeof saved.x !== 'number' || typeof saved.y !== 'number') return;
+    var x = Math.max(4, Math.min(window.innerWidth - 54, saved.x));
+    var y = Math.max(4, Math.min(window.innerHeight - 54, saved.y));
+    root.style.left = x + 'px';
+    root.style.top = y + 'px';
+    root.style.right = 'auto';
+    root.style.bottom = 'auto';
+  }
+
+  function savePosition() {
+    try {
+      window.localStorage.setItem(POSITION_KEY, JSON.stringify({
+        x: Math.round(parseFloat(root.style.left) || 0),
+        y: Math.round(parseFloat(root.style.top) || 0),
+      }));
+    } catch (error) {
+      /* storage off: the button still moves, it just forgets where it was */
+    }
+  }
+
+  function placePanel() {
+    var panel = root.querySelector('.mmk-panel');
+    if (!panel || panel.getAttribute('data-open') !== 'true') return;
+    var rect = root.getBoundingClientRect();
+    var onRight = rect.left > window.innerWidth / 2;
+    var below = rect.top < window.innerHeight / 2;
+    panel.style.left = onRight ? '' : '0';
+    panel.style.right = onRight ? '0' : '';
+    panel.style.top = below ? '58px' : '';
+    panel.style.bottom = below ? '' : '58px';
+  }
+
+  function makeDraggable() {
+    var fab = root.querySelector('#mmk-fab');
+    var panel = root.querySelector('.mmk-panel');
+    var drag = null;
+
+    function toggle() {
+      var next = panel.getAttribute('data-open') !== 'true';
+      open(next);
+      placePanel();
+      if (next && state === null) refresh();
+    }
+
+    fab.addEventListener('pointerdown', function (event) {
+      if (event.button !== 0) return;
+      var rect = root.getBoundingClientRect();
+      drag = { dx: event.clientX - rect.left, dy: event.clientY - rect.top, x0: event.clientX, y0: event.clientY, moved: false };
+      try { fab.setPointerCapture(event.pointerId); } catch (error) { /* the move events still arrive */ }
+    });
+
+    fab.addEventListener('pointermove', function (event) {
+      if (drag === null) return;
+      if (!drag.moved && (Math.abs(event.clientX - drag.x0) > 3 || Math.abs(event.clientY - drag.y0) > 3)) {
+        drag.moved = true;
+      }
+      var left = Math.max(4, Math.min(window.innerWidth - 54, event.clientX - drag.dx));
+      var top = Math.max(4, Math.min(window.innerHeight - 54, event.clientY - drag.dy));
+      root.style.left = left + 'px';
+      root.style.top = top + 'px';
+      root.style.right = 'auto';
+      root.style.bottom = 'auto';
+      placePanel();
+    });
+
+    fab.addEventListener('pointerup', function (event) {
+      if (drag === null) return;
+      var moved = drag.moved;
+      drag = null;
+      try { fab.releasePointerCapture(event.pointerId); } catch (error) { /* already released */ }
+      if (moved) {
+        savePosition();
+        return;
+      }
+      toggle();
+    });
+
+    fab.addEventListener('pointercancel', function () { drag = null; });
+    window.addEventListener('resize', placePanel);
+  }
+
   function mount() {
     if (document.getElementById('mmk-root')) return;
     var style = el('style', { text: CSS });
@@ -292,14 +387,11 @@
         ]),
         el('div', { class: 'mmk-body' }, [el('div', { class: 'mmk-empty', text: '\u8BFB\u53D6\u4E2D\u2026' })]),
       ]),
-      el('button', { id: 'mmk-fab', 'aria-expanded': 'false', title: 'MMK', text: '\u840C', onclick: function () {
-        var panel = root.querySelector('.mmk-panel');
-        var next = panel.getAttribute('data-open') !== 'true';
-        open(next);
-        if (next && state === null) refresh();
-      } }),
+      el('button', { id: 'mmk-fab', 'aria-expanded': 'false', title: 'MMK', text: '\u840C' }),
     ]);
     document.body.appendChild(root);
+    restorePosition();
+    makeDraggable();
     refresh();
   }
 

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.85.1 - 2026-12-01
+
+- **The panel's button landed on top of the whale widget.** That plugin roots itself at
+  `right: 0; bottom: 0` and sizes itself from 122px to 625px with the window, so a fixed corner in the
+  same place was a collision waiting for the next screen size. The button is draggable now, its
+  position is kept in `localStorage`, and the panel opens on whichever side of the button has room:
+  below it when the button sits in the top half of the window, above it in the bottom half.
+- **The default corner moved to the left.** A fresh install now starts clear of the widget instead of
+  underneath it, and a host with nothing in that corner sees no change at all.
+
 ## 0.85.0 - 2026-11-27
 
 - **Nothing showed what the plugin was doing without reading a JSON file.** Seventeen settings were

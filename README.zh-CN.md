@@ -547,7 +547,7 @@ npm run audit:session -- --json      # 机器可读
 
 ### 面板
 
-`mmk expand` 不是这个包给浏览器的唯一东西。宿主有 `webServer` 服务时，插件会 serve 一个 `/mmk/panel.js`，并往首页加一个 `<script defer>`：角落的按钮点开是当前状态、七个设置、渲染好的提示段落，以及一个「这段话会不会被拒」的检查框。它能写的设置是一张固定表 —— `locale`、`moe`、`kaomojiRotate`、`kaomojiFloor`、`corpusBrief`、`emojiCheck`、`selfCheck` —— 表外的键按名字拒绝，不会悄悄丢掉；写入只认同源，配置文件先写兄弟文件再改名，避免下一步读到写了一半的 JSON。
+`mmk expand` 不是这个包给浏览器的唯一东西。宿主有 `webServer` 服务时，插件会 serve 一个 `/mmk/panel.js`，并往首页加一个 `<script defer>`：角落的按钮点开是当前状态、七个设置、渲染好的提示段落，以及一个「这段话会不会被拒」的检查框。按钮可以拖动、位置会被记住 —— 别的插件可能已经占了某个角落，面板从有空位的那一侧展开。它能写的设置是一张固定表 —— `locale`、`moe`、`kaomojiRotate`、`kaomojiFloor`、`corpusBrief`、`emojiCheck`、`selfCheck` —— 表外的键按名字拒绝，不会悄悄丢掉；写入只认同源，配置文件先写兄弟文件再改名，避免下一步读到写了一半的 JSON。
 
 没有 web 界面的宿主拿不到面板，也收不到警告：`webServer` 是通过 `ctx.get` 要的，所以插件装载起来和这个功能出现之前一模一样。
 

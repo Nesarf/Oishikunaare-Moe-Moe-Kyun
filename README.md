@@ -682,7 +682,9 @@ face twice, or carries one over from the reply before it, gets a notice. Two per
 `mmk expand` is not the only thing this package offers a browser. When the host has a `webServer`
 service, the plugin serves `/mmk/panel.js` and adds one `<script defer>` tag to the index: a corner
 button that opens the state, seven of the settings, the rendered prompt section, and a box that answers
-whether a paragraph would be refused. The settings it writes are a fixed list - `locale`, `moe`,
+whether a paragraph would be refused. The button is draggable and its position is remembered: another
+plugin may already own a corner, and the panel opens on whichever side of the button has room. The
+settings it writes are a fixed list - `locale`, `moe`,
 `kaomojiRotate`, `kaomojiFloor`, `corpusBrief`, `emojiCheck`, `selfCheck` - and any other key is refused
 by name rather than silently dropped; writes are same-origin only, and the file is replaced by rename so
 a half-written configuration is never what the next step reads.
