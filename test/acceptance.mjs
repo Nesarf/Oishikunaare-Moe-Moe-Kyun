@@ -56,6 +56,7 @@ const check = (label, fn) => {
 function makeHost(registry) {
   const listeners = new Map();
   const logs = [];
+  const sections = [];
   const ctx = {
     logger: {
       info: (m) => logs.push(String(m)),
@@ -72,12 +73,18 @@ function makeHost(registry) {
       listeners.set(event, list);
     },
     systemPrompt: {
-      section: () => () => {},
+      // The definition is kept, not discarded: what the section renders is the product this plugin
+      // exists to produce, and a harness that throws it away can only test that registration returned.
+      section: (definition) => {
+        sections.push(definition);
+        return () => {};
+      },
     },
   };
   return {
     ctx,
     logs,
+    sections,
     /** Emit an event the way the host does: handlers in order, innermost result is the decision. */
     async emit(event, input, produce) {
       const chain = [...(listeners.get(event) ?? [])];
@@ -693,6 +700,45 @@ check('the palette always offers one of the most complex faces', async () => {
   assert.ok(seen, 'the longest face of a mood appears within the first twenty seeds');
 });
 
+// The rotation was written as a clock and cached as a snapshot: the stamp held the files alone, so the
+// palette moved only when the configuration changed, and `kaomojiRotate: 'hour'` moved once per restart
+// and then held still. The window number is in the key now, which is what this drives - a clock the test
+// owns, so the boundary can be crossed in a millisecond instead of waited for.
+check('the rotation window is part of the cache key', async () => {
+  const home = tempHome({ locale: 'zh', kaomojiRotate: 'hour', kaomojiLibraryMax: 12 });
+  const file = path.join(home, 'agent-house-rules.json');
+  let now = 1700000000000;
+  const resolve = mod.makeRulesResolver({
+    file,
+    libraryFiles: [SHIPPED],
+    shippedLibrary: SHIPPED,
+    corpusDir: path.join(ROOT, 'rules', 'corpus'),
+    now: () => now,
+  });
+  const first = resolve();
+  assert.equal(resolve(), first, 'inside one window the resolver hands back the same object');
+  now += 3600000;
+  const moved = resolve();
+  assert.notEqual(moved, first, 'crossing the window rebuilds the block');
+  assert.notEqual(moved.text, first.text, 'and the palette in it actually moved');
+  assert.equal(resolve(), moved, 'and then holds still again inside the new window');
+
+  // `off` is the fixed head. Crossing a window must not touch it, or the setting that exists to keep
+  // the palette still would be the one that makes it move.
+  const pinnedHome = tempHome({ locale: 'zh', kaomojiRotate: 'off', kaomojiLibraryMax: 12 });
+  let pinnedNow = 1700000000000;
+  const pinned = mod.makeRulesResolver({
+    file: path.join(pinnedHome, 'agent-house-rules.json'),
+    libraryFiles: [SHIPPED],
+    shippedLibrary: SHIPPED,
+    corpusDir: path.join(ROOT, 'rules', 'corpus'),
+    now: () => pinnedNow,
+  });
+  const held = pinned();
+  pinnedNow += 86400000;
+  assert.equal(pinned(), held, 'a pinned palette does not move when the clock does');
+});
+
 // The corpora are a reference rather than a download: the shape they measured and a rotating handful
 // of their lines ride with the rules, so the way those books look at things is in front of the model.
 check('the corpus brief carries the measured shape and lines from both books', async () => {
@@ -711,11 +757,38 @@ check('the corpus brief carries the measured shape and lines from both books', a
   // mark where a backtick belonged, so the template literal ran past the newline and shipped
   // "two books. What'" followed by a line beginning "+ ' to take from them" - to the model, on every
   // step. Every assertion above still passed, because they all ask whether the right text arrived.
-  for (const text of [brief, mod.renderCorpusBrief([genji, suzumiya], { locale: 'zh', seed: 0, samples: 3 })]) {
+  const zhBrief = mod.renderCorpusBrief([genji, suzumiya], { locale: 'zh', seed: 0, samples: 3 });
+  for (const text of [brief, zhBrief]) {
     assert.ok(!text.includes("+ '"), 'no concatenation operator reaches the prompt');
     assert.ok(!/\n\s*\+\s/u.test(text), 'no continuation line opens with a plus');
   }
+  // The adversative rate rides per thousand sentences. Printed as the raw count it would be 13 and 155,
+  // numbers that measure each book's length rather than the habit inside it, and a model that reads
+  // "adversative 155" takes it as an allowance. The band below is wide enough to survive a corpus
+  // refresh and narrow enough to reject the raw counts it replaces.
+  for (const text of [brief, zhBrief]) {
+    const rate = text.match(/(?:adversative|\u5BF9\u7ACB\u53E5\u5F0F) (\d+(?:\.\d+)?)/u);
+    assert.ok(rate !== null, 'the adversative rate is printed in both locales');
+    const value = Number(rate[1]);
+    assert.ok(value > 0 && value < 10, `the rate is per thousand sentences, not the raw count (${value})`);
+  }
   assert.equal(mod.renderCorpusBrief([], { locale: 'en' }), '', 'no books, no block');
+});
+
+// The section above is what the model actually reads, and for a while it did not carry the brief at all.
+// `makeRulesResolver` reads `options.corpusDir`, and the call in `apply` never passed one: `readCorpus`
+// caught `path.join(undefined, 'genji')`, every book came back null, and `renderCorpusBrief` returned an
+// empty string on every step of every session. Every assertion in the check above still passed, because
+// it calls `renderCorpusBrief` directly with the directory it has - which is the shape of a test that
+// exercises a function rather than the product. This one goes through `apply` and reads what it built.
+check('the section the host registers carries the corpus brief', async () => {
+  const host = makeHost(undefined);
+  mod.apply(host.ctx, { home: tempHome({ locale: 'zh' }), shippedLibrary: SHIPPED });
+  assert.equal(host.sections.length, 1, 'one section is registered');
+  const rendered = host.sections[0].text({ agent: { session: { id: 'acc-brief' } } });
+  assert.ok(typeof rendered === 'string' && rendered.length > 1000, 'the section renders prose');
+  assert.ok(rendered.includes('\u3010\u8BED\u6599\u00B7\u884C\u6587\u3011'), 'the brief reaches the prompt, not an empty string');
+  assert.ok(rendered.includes('\u5BF9\u7ACB\u53E5\u5F0F'), 'and carries the measured shape it was pointed at');
 });
 
 // A graphic kaomoji is a drawing, several lines tall. Folding one into the row would flatten the drawing

@@ -681,8 +681,8 @@ face twice, or carries one over from the reply before it, gets a notice. Two per
 
 A corpus that only exists as a file nobody reads is a download, not a reference. Every step now carries
 a short block - `renderCorpusBrief` - with what the two books measured (sentence and paragraph medians,
-dialogue share, stock phrase counts) and three lines kept from them, rotating on the same clock as the
-palette. It is 250 to 350 characters, `corpusBrief: false` turns it off, and `corpusSamples` sets how
+dialogue share, stock phrase counts, and the adversative pair per thousand sentences) and three lines
+kept from them, rotating on the same clock as the palette. It is 250 to 350 characters, `corpusBrief: false` turns it off, and `corpusSamples` sets how
 many lines ride along. The quotes come from the prose, not from prefaces, afterwords or footnotes: a
 line from a preface describes the book instead of showing how it moves.
 

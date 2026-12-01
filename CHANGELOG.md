@@ -1,5 +1,41 @@
 # Changelog
 
+## 0.84.2 - 2026-11-27
+
+- **The corpus brief never reached a single prompt.** `apply()` called `makeRulesResolver` without a
+  `corpusDir`, so the field `renderCorpusBrief` reads was `undefined`; `readCorpus` caught
+  `path.join(undefined, 'genji')`, both books came back null, and the block rendered as an empty string
+  on every step of every session since it was added. Measuring a reply against the two books was
+  measuring them against nothing. The path is now computed once in `apply()` and handed to all three of
+  its readers - the resolver, the exemplar pool and the formula hook - instead of being spelled out
+  beside each, which is how the resolver's copy went missing while the other two did not.
+- **A test goes through `apply` and reads what the host was given.** The harness used to throw the
+  section definition away (`section: () => () => {}`), so nothing could assert on what the plugin
+  actually renders. It keeps it now, and the new check asserts the text contains the brief. That
+  assertion fails against the old code and passes against this one.
+- **The corpus brief measured the adversative pair and never showed it.** `measureShape` counts the
+  construction into `adversativePairs`, both `formula.json` files carry the number (13 across Genji's
+  31863 sentences, 155 across Suzumiya's 70968), and `renderCorpusBrief` printed four of the fields it
+  had just read. The one habit the rules already push back on in words - `formulaMinAdversative` fires
+  a notice at two pairs - was the one the reference never stated, so a model could only learn it from
+  being corrected.
+- **It rides per thousand sentences rather than as a count.** 155 against 13 reads as twelve times the
+  habit until the longer book turns out to carry twice the sentences as well: per thousand sentences it
+  is 2.2 against 0.4, five times. Both figures are still in `formula.json` for anyone who wants the
+  raw totals.
+- **A check holds the unit.** The acceptance suite matches the rate in both locales and asserts it is a
+  small number, which rejects the raw counts this replaces while surviving a corpus refresh.
+- **The rotation setting was a clock that never ticked.** `renderSeedOf` turned `kaomojiRotate` into a
+  window number, and `makeRulesResolver` rebuilt only when a file changed - so the number was computed
+  once per process and the palette moved on a restart rather than on the clock. For anyone who left the
+  host running, `hour` and `day` behaved exactly like `off`. The window number is part of the cache key
+  now, which makes the cost explicit rather than incidental: one prefix miss per window, every six hours
+  at the default, and none at all for `off`.
+- **A test owns the clock and crosses the boundary.** `makeRulesResolver` and `renderSeedOf` both take an
+  optional `now`, so the check moves an hour instead of waiting for one. It also pins a second resolver
+  at `off` and asserts that moving the clock leaves that one alone - the setting that exists to keep the
+  palette still must not be the setting that makes it move.
+
 ## 0.84.1 - 2026-11-27
 
 - **The READMEs listed a dozen CLI commands and never said where the rest were.** Both name every
