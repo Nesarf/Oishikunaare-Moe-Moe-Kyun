@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.85.4 - 2026-12-01
+
+- **The buttons showed a hover state and nothing for a press.** `:hover` was written for every control
+  and `:active` for none, so a click looked like a hover that had ended. Every button, the close mark
+  and the corner button have a pressed state now - a darker fill and a one-pixel drop - with a short
+  transition so it reads as a press rather than a flicker.
+- **Feedback went to the wrong place, when it went anywhere at all.** `flash()` wrote into the first
+  `.mmk-note` on the page, which sits in the settings section - so the result of a copy in the preview
+  section was reported two sections away, and a failure from there looked exactly like nothing
+  happening. There is one toast line at the foot of the panel now, and every message lands in it.
+
 ## 0.85.3 - 2026-12-01
 
 - **The host's own button styles won over the panel's.** On this machine the button came out as a

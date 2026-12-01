@@ -15,6 +15,7 @@
   var API = '/mmk/api';
   var root = null;
   var state = null;
+  var flashTimer = null;
 
   var CSS = `
   #mmk-root { position: fixed; left: 18px; bottom: 18px; z-index: 2147483000;
@@ -62,10 +63,21 @@
   .mmk-actions { display: flex; gap: 8px; flex-wrap: wrap; }
   .mmk-btn { padding: 6px 13px; border-radius: 8px; cursor: pointer; font: inherit; font-size: 12px;
     background: rgba(122, 104, 232, .18); color: #d8d1ff;
-    border: 1px solid rgba(122, 104, 232, .34); }
+    border: 1px solid rgba(122, 104, 232, .34);
+    transition: background .12s ease, transform .06s ease, filter .12s ease; }
   .mmk-btn:hover { background: rgba(122, 104, 232, .3); }
+  .mmk-btn:active { background: rgba(122, 104, 232, .48); transform: translateY(1px); }
   .mmk-btn[data-kind="primary"] { background: linear-gradient(140deg, #6a5acd, #4b3fbf); color: #fff; border-color: transparent; }
-  .mmk-btn:disabled { opacity: .5; cursor: default; }
+  .mmk-btn[data-kind="primary"]:hover { filter: brightness(1.1); }
+  .mmk-btn[data-kind="primary"]:active { filter: brightness(.88); transform: translateY(1px); }
+  .mmk-btn:disabled { opacity: .5; cursor: default; transform: none; }
+  .mmk-close:active { color: #fff; transform: scale(.9); }
+  #mmk-fab:active { transform: scale(.94); box-shadow: 0 4px 14px rgba(38, 22, 104, .5); }
+  .mmk-select:active, .mmk-row select:active, .mmk-row input:active { border-color: #7a68e8; }
+  .mmk-toast { flex: 0 0 auto; max-height: 0; overflow: hidden; padding: 0 14px;
+    font-size: 11px; color: #b8afe8; opacity: 0;
+    transition: max-height .18s ease, padding .18s ease, opacity .18s ease; }
+  .mmk-toast[data-show="true"] { max-height: 44px; padding: 6px 14px 10px; opacity: 1; }
   .mmk-pre { margin: 8px 0 0; padding: 10px; border-radius: 9px; max-height: 220px; overflow: auto;
     white-space: pre-wrap; word-break: break-word; font: 11.5px/1.6 ui-monospace, Consolas, monospace;
     background: rgba(8, 5, 22, .8); border: 1px solid rgba(122, 104, 232, .2); color: #cdc6f5; }
@@ -203,7 +215,6 @@
   }
 
   function saveConfig() {
-    var note = root.querySelector('.mmk-note');
     request('/config', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -218,10 +229,17 @@
   }
 
   function flash(text) {
-    var note = root.querySelector('.mmk-note');
-    if (!note) return;
-    note.textContent = text;
-    setTimeout(function () { note.textContent = '\u5199\u56DE agent-house-rules.json\uFF0C\u4E0B\u4E00\u6B65\u751F\u6548'; }, 2600);
+    // One line at the foot of the panel rather than a note beside whichever control hosted it: the
+    // first version wrote into the first `.mmk-note` on the page, so a copy from the preview section
+    // reported its result in the settings section - visible only if you happened to be looking there.
+    var toast = root.querySelector('.mmk-toast');
+    if (!toast) return;
+    toast.textContent = text;
+    toast.setAttribute('data-show', 'true');
+    if (flashTimer !== null) clearTimeout(flashTimer);
+    flashTimer = setTimeout(function () {
+      toast.setAttribute('data-show', 'false');
+    }, 2400);
   }
 
   function showPreview() {
@@ -414,6 +432,7 @@
           el('button', { class: 'mmk-close', text: 'x', 'aria-label': '\u6536\u8D77', onclick: function () { open(false); } }),
         ]),
         el('div', { class: 'mmk-body' }, [el('div', { class: 'mmk-empty', text: '\u8BFB\u53D6\u4E2D\u2026' })]),
+        el('div', { class: 'mmk-toast', 'data-show': 'false' }),
       ]),
       el('button', {
         id: 'mmk-fab',
