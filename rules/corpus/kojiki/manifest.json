@@ -1,0 +1,54 @@
+{
+  "locale": "zh",
+  "title": "古事记",
+  "author": "太安万侣",
+  "translator": "",
+  "source": "zh.wikisource.org/wiki/古事记 (public domain, 712)",
+  "note": "One text file plus character offsets per scroll: preface, upper, middle, lower. The text is the classical Han-style original, not a translation, which is why its prose is measured on the same scale as the Chinese books.",
+  "file": "rules/corpus/kojiki/full.txt",
+  "chapters": 4,
+  "chars": 50326,
+  "sha256": "b2386aa5073f8d2265195e106320b606c03aa55e5a3aed494f15249ed0a069fa",
+  "table": [
+    {
+      "n": 1,
+      "volume": "",
+      "name": "序",
+      "chars": 1222,
+      "offset": 0,
+      "length": 1267,
+      "head": "臣安万侶言：\n\n　　夫，混元既凝，氣象未效。無名無為。誰知其形。然乾坤初分，三神",
+      "tail": "侶，誠惶誠恐，頓首頓首。\n\n　　和銅五年正月廿八日正五位上勳五等太朝臣安万侶謹上"
+    },
+    {
+      "n": 2,
+      "volume": "",
+      "name": "上巻",
+      "chars": 16732,
+      "offset": 1267,
+      "length": 16963,
+      "head": "天地初發之時，於高天原成神名，天之御中主神。次高御産巢日神，次神産巢日神。此三柱",
+      "tail": "倭伊波礼毗古命。故御毛沼命者，跳浪穗渡坐于常世国，稻冰命者，為妣國而入坐海原也。"
+    },
+    {
+      "n": 3,
+      "volume": "",
+      "name": "中巻",
+      "chars": 19210,
+      "offset": 18230,
+      "length": 19467,
+      "head": "神倭伊波禮毘古命。與其伊呂兄五瀬命二柱。坐高千穂宮而。議云。坐何地者。平聞看天下",
+      "tail": "王之子者。久奴王也。\n\n凡此品陀天皇。御年壹佰參拾歳。御陵在川内惠賀之裳伏岡也。"
+    },
+    {
+      "n": 4,
+      "volume": "",
+      "name": "下巻",
+      "chars": 13162,
+      "offset": 37697,
+      "length": 13461,
+      "head": "大雀命。坐難波之高津宮。治天下也。此天皇。娶葛城之曾都毘古之女。石之日賣命生御子",
+      "tail": "\n豐御食炊屋比賣命。坐小治田宮。治天下參拾漆歲。御陵在大野岡上。後遷科長大陵也。"
+    }
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "locale": "zh",
+  "note": "The pool a habit is trained on: medium-length lines that put a concrete prop in front of the reader and carry no stock opener. A stock phrase count near zero is the point - these lines show what writing without one looks like.",
+  "rule": "length 15..46, at least one concrete prop, none of the stock openers listed in scripts/gen-corpus.mjs",
+  "count": 14,
+  "exemplars": [
+    {
+      "chapter": "巻五",
+      "text": "蘭室の屏風徒らに張り、断腸の哀しみ弥よ痛し。"
+    },
+    {
+      "chapter": "巻五",
+      "text": "梅は鏡前の粉を披（ひら）き、蘭は珮後の香を薫らす。"
+    },
+    {
+      "chapter": "巻五",
+      "text": "柳葉を眉中に開き、桃花を頬上に発（ひら）く。"
+    },
+    {
+      "chapter": "巻五",
+      "text": "因（かれ）此の山を領巾麾の嶺と曰（なづ）くといへり。"
+    },
+    {
+      "chapter": "巻十五",
+      "text": "時に夜月（つき）の光、皎々流照（てりわたれり）。"
+    },
+    {
+      "chapter": "巻十六",
+      "text": "すなはち池の上（ほとり）に彷徨（たちもとほ）り、水底に沈没（しづ）みき。"
+    },
+    {
+      "chapter": "巻十六",
+      "text": "百（もも）の嬌（こび）儔（たぐ）ひ無く、花の容（すがた）止（ならび）無し。"
+    },
+    {
+      "chapter": "巻十七",
+      "text": "方今（いま）春の朝春の花、春の苑に流馥（にほ）ひ、春の暮春の鴬、春の林に囀（な）く。"
+    },
+    {
+      "chapter": "巻十七",
+      "text": "紅桃灼々とし、戯蝶花を回りて舞ひ、翠柳依々として、嬌鴬葉に隠りて歌ふ。"
+    },
+    {
+      "chapter": "巻十七",
+      "text": "豈（あに）慮（はか）りきや、蘭蕙叢を隔て、琴樽用（つか）はるること無けむと。"
+    },
+    {
+      "chapter": "巻十七",
+      "text": "幼年山柿の門に逕らず、裁歌の趣、詞を叢林に失ふ。"
+    },
+    {
+      "chapter": "巻十八",
+      "text": "面蔭射水の郷に見はれ、恋緒深海（ふかみ）の村に結ふ。"
+    },
+    {
+      "chapter": "巻十八",
+      "text": "月に乗りて徘徊（たもとほ）り、曽て為す所無く、稍来封を開く。"
+    },
+    {
+      "chapter": "巻十八",
+      "text": "夫れ水を乞ひて酒を得、従来能き口なり。"
+    }
+  ]
+}

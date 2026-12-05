@@ -45,6 +45,22 @@ const ZH = Object.freeze({
     emptyBlock: '\uFF08\u6B64\u56DE\u4E3A\u56FE\u7247\u9875\uFF0C\u65E0\u6B63\u6587\u6587\u5B57\u3002\uFF09',
     emptyScroll: '',
   },
+  // The two classical books: neither has a translator, and neither is a translated
+  // text - the wikitext is the work itself.
+  kojiki: {
+    title: '\u53E4\u4E8B\u8BB0',
+    author: '\u592A\u5B89\u4E07\u4FA3',
+    translator: '',
+    emptyBlock: '\uFF08\u6B64\u5377\u65E0\u6B63\u6587\u3002\uFF09',
+    emptyScroll: '',
+  },
+  manyo: {
+    title: '\u4E07\u53F6\u96C6',
+    author: '\u4E0D\u8BE6',
+    translator: '',
+    emptyBlock: '\uFF08\u6B64\u5377\u65E0\u6B63\u6587\u3002\uFF09',
+    emptyScroll: '',
+  },
 });
 
 const BOOKS = {
@@ -63,6 +79,29 @@ const BOOKS = {
     source: 'bilinovel.com / linovelib.com (crawled 2026-11-26)',
     splitVolume: true,
     note: 'One text file plus character offsets per chapter. The FANBOOK cast page has no prose; its 68 images are kept beside the source files.',
+  },
+  // Both classical books are public domain and come from Wikisource, which keeps the text and the
+  // collation apart: the variant template names a reading and its alternative witness, and only the
+  // first belongs in running prose.
+  kojiki: {
+    dir: 'kojiki',
+    from: ['D:', 'DaShaoHuo', 'downloads', '\u53E4\u4E8B\u8BB0'].join('/'),
+    emptyScroll: null,
+    source: 'zh.wikisource.org/wiki/\u53E4\u4E8B\u8BB0 (public domain, 712)',
+    splitVolume: false,
+    note: 'One text file plus character offsets per scroll: preface, upper, middle, lower. The text is the classical Han-style original, not a translation, which is why its prose is measured on the same scale as the Chinese books.',
+  },
+  manyo: {
+    dir: 'manyo',
+    from: ['D:', 'DaShaoHuo', 'downloads', '\u4E07\u53F6\u96C6'].join('/'),
+    emptyScroll: null,
+    source: 'ja.wikisource.org/wiki/\u4E07\u8449\u96C6 (\u9E7F\u6301\u96C5\u6F84\u8A13\u8A02) (public domain)',
+    splitVolume: false,
+    lineQuotes: true,
+    // The only shipped book that is not Chinese prose. Its numbers stay in its own formula.json, and
+    // the brief prints them apart from the Chinese ones rather than beside them.
+    locale: 'ja',
+    note: 'One text file plus character offsets per volume, twenty in all. This is a kun-yomi edition: the readings ride in parentheses after the characters. It is Japanese, so its numbers are not comparable to the Chinese books - what it contributes is lines, not proportions.',
   },
 };
 
@@ -107,7 +146,23 @@ function isMeta(name) {
 function pickQuotes(name, body) {
   // Footnote and translator's note lines start with a bracketed marker; they explain the text rather
   // than belonging to it, so they are not an example of how it moves.
-  const list = sentences(body).filter((s) => s.length >= 12 && s.length <= 80 && !s.startsWith('\uFF08\u6CE8') && !s.startsWith('(\u6CE8'));
+  // A book of waka has no full stop anywhere: the whole volume is one "sentence" to the splitter, and
+  // the first / longest / last rule then picks the volume header instead of a poem. Such a book asks
+  // for line splitting, which puts the quote back at the size of a verse.
+  const source = book.lineQuotes === true
+    ? body.split(/\n+/).map((line) => line.trim())
+    : sentences(body);
+  const list = source.filter((s) => {
+    if (s.length < 12 || s.length > 80) return false;
+    if (s.startsWith('\uFF08\u6CE8') || s.startsWith('(\u6CE8')) return false;
+    if (book.lineQuotes === true) {
+      // A volume title is a heading, and a line that opens a bracket without closing it is a
+      // truncated header ("\u65CB\u982D\u6B4C\u3014\u5341\u4E03\u9996\u3002"), not a verse.
+      if (/^\u5DFB\u7B2C/.test(s)) return false;
+      if (s.includes('\u3014') && !s.includes('\u3015')) return false;
+    }
+    return true;
+  });
   if (list.length === 0) return [];
   const opening = list[0];
   const closing = list[list.length - 1];
@@ -239,7 +294,7 @@ const digest = crypto.createHash('sha256').update(full, 'utf8').digest('hex');
 const relFile = `rules/corpus/${book.dir}/full.txt`;
 
 const manifest = {
-  locale: 'zh',
+  locale: book.locale ?? 'zh',
   title: zh.title,
   author: zh.author,
   translator: zh.translator,

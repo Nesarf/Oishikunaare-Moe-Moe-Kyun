@@ -1,0 +1,55 @@
+{
+  "locale": "zh",
+  "note": "Three lines per chapter: the opening, a middle set piece, and the closing line. Chosen by a fixed rule so the file only changes when the text does.",
+  "count": 12,
+  "quotes": [
+    {
+      "chapter": "序",
+      "text": "臣安万侶言：\n\n　　夫，混元既凝，氣象未效。"
+    },
+    {
+      "chapter": "序",
+      "text": "故，天御中主神以下，日子波限建鵜草葺不合尊以前為上卷，神倭伊波禮毘古命以下，品陀御世以前為中卷，從大雀皇帝至小治田大宮為下卷，并錄三卷謹以獻上。"
+    },
+    {
+      "chapter": "序",
+      "text": "和銅五年正月廿八日正五位上勳五等太朝臣安万侶謹上"
+    },
+    {
+      "chapter": "上巻",
+      "text": "天地初發之時，於高天原成神名，天之御中主神。"
+    },
+    {
+      "chapter": "上巻",
+      "text": "羽山戶神，娶大氣都比賣神，生子：若山咋神、次若年神、次妹若沙那賣神、次殄豆麻岐神、次夏高津日神，亦名夏之賣神、次秋毗賣神、次久久年神、次久久紀若室葛根神。"
+    },
+    {
+      "chapter": "上巻",
+      "text": "故御毛沼命者，跳浪穗渡坐于常世国，稻冰命者，為妣國而入坐海原也。"
+    },
+    {
+      "chapter": "中巻",
+      "text": "爾取所入御船之楯而下立。"
+    },
+    {
+      "chapter": "中巻",
+      "text": "以其御刀之草那藝劔置其美夜受比賣之許而。"
+    },
+    {
+      "chapter": "中巻",
+      "text": "御陵在川内惠賀之裳伏岡也。"
+    },
+    {
+      "chapter": "下巻",
+      "text": "次男淺津間若子宿禰命亦。"
+    },
+    {
+      "chapter": "下巻",
+      "text": "（然後持上其御骨也）故還上坐而。"
+    },
+    {
+      "chapter": "下巻",
+      "text": "又娶當麻之倉首比呂之女。"
+    }
+  ]
+}
