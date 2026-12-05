@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.85.5 - 2026-12-06
+
+- **The corpus grew two classical books.** The Kojiki (4 scrolls, 50,326 characters) and the
+  Manyoshu (20 volumes, 252,774 characters), both public domain from Wikisource. That site keeps
+  the text and the collation apart, so the cleaner takes the variant template's first reading,
+  drops the reading glosses, and drops the collation lines - they are indented five ideographic
+  spaces while a poem's own continuation is indented three.
+- **The Kojiki ships in simplified.** Its source is the traditional Han-style original, while the
+  other Chinese books are simplified, and a quote that arrives in traditional invites an answer in
+  traditional. The conversion cannot be undone, so the traditional originals are kept beside the
+  download rather than replaced in place.
+- **The reminder table was there; its sentences were not shaped like the corpus.** The table already
+  ships 554 lines, median 26 characters, and 96 of them - 17 per cent - are built as a negation:
+  "does not count as thinking", "do not write", "is not". The corpus measures differently, at a
+  median sentence of 18 to 22 characters and an adversative construction of 0.4 to 2.2 per thousand
+  sentences. Version 7 adds forty lines at a median of eighteen characters that name the next move
+  instead of grading the last one, and that land on something the reader can check. Nothing was
+  removed: those 554 lines are what several rounds of real sessions taught, and a batch that reads
+  better is no reason to throw them away.
+
 ## 0.85.4 - 2026-12-01
 
 - **The buttons showed a hover state and nothing for a press.** `:hover` was written for every control
