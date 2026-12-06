@@ -3036,18 +3036,51 @@ export function thinkingReminder(locale, index = 0, lines = null) {
 const REMINDER_CACHE = new Map();
 
 /**
+ * The stamp that makes a cached table notice that the file behind it changed.
+ *
+ * A cache keyed on the path alone keeps its first read for the life of the process, so editing a
+ * shipped table silently does nothing until the host restarts. That is the wrong answer for a file
+ * meant to be tuned, and the fix costs one stat per read. A file that cannot be stat'ed stamps as
+ * zero, which shares one cache entry with "absent": unreadable and absent are both "no table".
+ * @param {string} file - the table path.
+ * @returns {number} the modification time in milliseconds, rounded, or zero.
+ */
+function fileStamp(file) {
+  try {
+    return Math.round(fs.statSync(file).mtimeMs);
+  } catch {
+    return 0;
+  }
+}
+
+/**
+ * Store one table, bounded.
+ *
+ * Every edit to a table mints a new stamp and so a new entry, so a table tuned repeatedly would
+ * otherwise keep each version until exit. The ceiling sits far above the number of shipped
+ * locales, so it only ever trims what edits left behind.
+ * @param {Map<string, string[]>} cache - the reminder cache.
+ * @param {string} key - the stamped key.
+ * @param {string[]} lines - the lines to keep.
+ */
+function remember(cache, key, lines) {
+  if (cache.size >= 64) cache.clear();
+  cache.set(key, lines);
+}
+
+/**
  * Read the rotating reminder lines for one locale.
  * @param {string} dir - the reminders directory.
  * @param {string} locale - the rule locale.
  * @returns {string[]} the lines, or an empty array when the table is absent or unreadable.
  */
 export function readReminderLines(dir, locale) {
-  const key = `${dir}|${locale}`;
+  const file = path.join(dir, `${locale}.json`);
+  const key = `${file}|${fileStamp(file)}`;
   const cached = REMINDER_CACHE.get(key);
   if (cached !== undefined) return cached;
   let lines = [];
   try {
-    const file = path.join(dir, `${locale}.json`);
     if (fs.existsSync(file)) {
       const table = JSON.parse(fs.readFileSync(file, 'utf8'));
       lines = (Array.isArray(table?.lines) ? table.lines : []).filter((line) => typeof line === 'string' && line.trim() !== '');
@@ -3070,12 +3103,12 @@ export function readReminderLines(dir, locale) {
  * @returns {string[]} the lines, or an empty array when no pool ships for this locale.
  */
 export function readHabitLines(dir, locale) {
-  const key = `${dir}|${locale}|habit`;
+  const file = path.join(dir, `${locale}-habit.json`);
+  const key = `${file}|${fileStamp(file)}|habit`;
   const cached = REMINDER_CACHE.get(key);
   if (cached !== undefined) return cached;
   let lines = [];
   try {
-    const file = path.join(dir, `${locale}-habit.json`);
     if (fs.existsSync(file)) {
       const table = JSON.parse(fs.readFileSync(file, 'utf8'));
       lines = (Array.isArray(table?.lines) ? table.lines : []).filter((line) => typeof line === 'string' && line.trim() !== '');

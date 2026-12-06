@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.85.7 - 2026-12-06
+
+- **Editing a shipped table did nothing until the host restarted.** `readReminderLines` and
+  `readHabitLines` keyed their cache on the directory and locale alone, so the first read survived
+  for the life of the process. That is the wrong answer for a file meant to be tuned, and it cost
+  two restarts today - one for the general table and one for the habit pool. The key now carries the
+  file's modification time, rounded, with zero standing for absent so missing and unreadable share
+  one entry. The store is bounded at 64 entries because every edit mints a new stamp; the ceiling
+  sits far above the number of shipped locales, so it only ever trims what edits left behind. One
+  stat per read buys the restart away, and a test writes a table, rewrites it, and reads again to
+  prove the cache follows the file rather than the path.
+
 ## 0.85.6 - 2026-12-06
 
 - **The pool a long conversation actually reads from held twenty lines.** Once a session's thinking
