@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.85.6 - 2026-12-06
+
+- **The pool a long conversation actually reads from held twenty lines.** Once a session's thinking
+  blocks pass the fragmentation floor, the hook draws every step from the habit pool instead of the
+  general one - so twenty lines means the same handful comes back every few dozen steps. Measured on
+  a live session: five distinct sentences over its whole length, and the 594-line general table
+  never touched once. Version 3 grows the habit pool to sixty. The texture stays what version 2
+  set, a picture or a question rather than an order, and the lengths stay under the corpus median
+  because these arrive on every step and a long line is skimmed by the third reading.
+
 ## 0.85.5 - 2026-12-06
 
 - **The corpus grew two classical books.** The Kojiki (4 scrolls, 50,326 characters) and the
