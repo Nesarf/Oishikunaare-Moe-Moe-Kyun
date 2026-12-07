@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.86.4 - 2026-12-06
+
+- **The brief's "per thousand sentences" figure was ten times too high.** The divisor multiplied by
+  10000 while the label said /1k, so every adversative-pair number the brief printed was a count per
+  ten thousand sentences wearing a per-thousand label. Bread and Freedom said 35.0 and means 3.5;
+  Spice and Wolf said 29.2 and means 2.9. The comment above the line already said "Per thousand
+  sentences is the unit that survives the comparison", which is how the typo becomes visible once
+  someone looks at the line instead of its output.
+- The eight hand-written reminders added in 0.86.0 inherited the error because they were written
+  from the brief's output: two said thirty-five per thousand sentences where the measurement is
+  three and a half. A third had a different problem - it called Spice and Wolf's 5,778 stock
+  phrases "five thousand-odd per thousand sentences", which is a total read as a rate. All three
+  are corrected. The line comparing 15 against 5,778 as totals was right and is untouched.
+- **The rule against "not X but Y" carries its numbers now.** It was advice with no evidence beside
+  it. Four of the eight books never use the construction at all - Kojiki, Manyoshu, Shishuo Xinyu
+  and Call to Arms - while Bread and Freedom, an argument, runs to 3.5 per thousand. The rule names
+  both ends and asks which one is being written. The sentence exists twice in the source - once in
+  the full rule set and once in the brief re-injected every step - and both carry the figures now;
+  they had drifted apart before, which is why both were edited rather than one.
+
 ## 0.86.3 - 2026-12-06
 
 - **The rule about line breaks carries a floor now.** It said sentences that belong together stay in
