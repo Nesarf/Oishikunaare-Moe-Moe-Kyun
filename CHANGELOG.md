@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.86.3 - 2026-12-06
+
+- **The rule about line breaks carries a floor now.** It said sentences that belong together stay in
+  one paragraph, which a reader can agree with and still break, because "belong together" is the
+  thing being decided. It says a paragraph carries two sentences or more. Counted across the eight
+  books, sentences per paragraph run from 1.38 (Spice and Wolf) to 13.07 (Kojiki) with a median of
+  2.46, so one sentence per paragraph sits at the low end even for the light novel that writes
+  shortest.
+- The Kojiki ratio looks high because its sentences are six characters: 5,660 sentences in 433
+  paragraphs is not a long paragraph, it is a very short sentence. Manyoshu sits below one sentence
+  per paragraph for the same reason in reverse - its 7,823 units are verses, not paragraphs - and is
+  left out of the median rather than averaged in.
+- **"Use simile sparingly" is left alone.** No corpus can settle it: recognising a simile needs
+  meaning, and the closest thing the statistics hold is `commaStackedShare`, which counts four commas
+  in a sentence. That is a different question with a different answer, and calling it the same thing
+  would be the kind of number this whole pass exists to remove.
+
 ## 0.86.2 - 2026-12-06
 
 - **"A long reply needs laying out" now says how long.** The rule carried no figure and no detector,
