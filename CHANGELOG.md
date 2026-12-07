@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.86.11 - 2026-12-07
+
+- **A claim has to anchor on one place, not on at least one.** The ledger read each claim with a
+  single `exec`, so a pattern matching in two places checked the first and said nothing about the
+  second: a copy of the same sentence elsewhere could carry any figure it liked while the claim
+  reported success. Every claim is now read with `matchAll` and must match exactly once in each body
+  of prose it names. All thirty-nine already did - the check exists so that the next edit cannot
+  quietly take that away. Shown to work by pasting a second copy of the session-count sentence into
+  the Chinese README: the claim named both matches and failed.
+- Two anchors were one word away from colliding. The English README says "the five largest sessions"
+  once and "its largest sessions replaced" eleven lines later; it says "per thousand characters"
+  bare once and after "at 0.31" once. Both are distinct today by wording alone, and this check is
+  what will notice when an edit blurs them.
+- `test/selfcheck.mjs` was left alone on purpose. Its comment saying "100 of 1150 faces shipped
+  blind before this" records the moment that check was added, and the library has grown to 1,790
+  since - the same reason a changelog entry keeps its old numbers instead of being rewritten.
+
 ## 0.86.10 - 2026-12-07
 
 - **The two benches are on the ledger: twenty more figures, and a record to hold them to.** Both

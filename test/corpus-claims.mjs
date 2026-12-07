@@ -22,7 +22,9 @@
  * So this is narrow on purpose. It does not scan prose for numbers and guess what they mean. It
  * lists the claims that exist, states which measurement each one refers to, and fails when the
  * prose and the measurement disagree. A claim that stops being found in the prose is also a
- * failure, because a claim that quietly disappears takes its coverage with it.
+ * failure, because a claim that quietly disappears takes its coverage with it - and so is a claim
+ * whose anchor now matches twice, because only the first match is read and a second copy of the
+ * sentence would keep whatever figure it liked.
  *
  * Usage: node test/corpus-claims.mjs
  */
@@ -532,6 +534,14 @@ function loadProse() {
   };
 }
 
+/**
+ * The same pattern in global form. `matchAll` refuses a non-global regexp, and the fresh copy keeps
+ * `exec`'s lastIndex state out of the pattern every claim shares.
+ */
+function asGlobal(re) {
+  return re.global ? re : new RegExp(re.source, `${re.flags}g`);
+}
+
 let failures = 0;
 let passes = 0;
 
@@ -566,13 +576,23 @@ for (const claim of CLAIMS) {
     }
 
     const expected = claim.expect(shape);
-    let seen = 0;
     for (const where of claim.where) {
-      const match = claim.re.exec(prose[where]);
-      if (match === null) {
+      // One pattern can match in more than one place, and a single `exec` reads only the first: a
+      // second copy of the sentence would then keep its own figure while this claim reported
+      // success, and a figure nothing reads is the drift this file exists to catch. So a claim
+      // anchors on exactly one place in each body of prose.
+      const matches = [...prose[where].matchAll(asGlobal(claim.re))];
+      if (matches.length === 0) {
         throw new Error(`no claim found in ${where}; the number may have been dropped or reworded`);
       }
-      seen += 1;
+      if (matches.length > 1) {
+        const copies = matches.map((entry) => `"${entry[0].slice(0, 60)}"`).join(', ');
+        throw new Error(
+          `the anchor matches ${matches.length} places in ${where} and only the first is read, `
+            + `so the rest go unchecked: ${copies}`,
+        );
+      }
+      const [match] = matches;
       const stated = parseNumeral(match[1]);
       // The prose is allowed to round; it is not allowed to be off by a factor. A whole number
       // means the nearest unit, one decimal the nearest tenth, two the nearest hundredth, and a
@@ -585,9 +605,6 @@ for (const claim of CLAIMS) {
             + `quoted as "${match[0]}"`,
         );
       }
-    }
-    if (seen !== claim.where.length) {
-      throw new Error(`expected ${claim.where.length} copy(or copies), checked ${seen}`);
     }
   });
 }
