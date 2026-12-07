@@ -95,6 +95,13 @@ const ZH = Object.freeze({
     emptyBlock: '\uFF08\u6B64\u7AE0\u65E0\u6B63\u6587\u3002\uFF09',
     emptyScroll: '',
   },
+  bread: {
+    title: '\u9762\u5305\u4E0E\u81EA\u7531',
+    author: '\u514B\u9C81\u6CE1\u7279\u91D1',
+    translator: '\u5DF4\u91D1',
+    emptyBlock: '\uFF08\u6B64\u7AE0\u65E0\u6B63\u6587\u3002\uFF09',
+    emptyScroll: '',
+  },
 });
 
 const BOOKS = {
@@ -167,6 +174,20 @@ const BOOKS = {
     source: 'wenku8.net/novel/0/5 (crawled 2026-12-06, 199 chapters)',
     splitVolume: true,
     note: 'Simplified Chinese, one file per chapter named volume__chapter. That naming is not cosmetic: the harvest dropped the volume and ninety-six chapter names collided without it, so scripts/rename-sw.mjs rebuilt them from the crawl report. Main run, short pieces, side colours, Spring Log and the BD extras are all in the set.',
+  },
+  // The one book here whose translation is still in copyright: Bakin's Chinese rendering of
+  // Kropotkin, and Bakin died in 2005, so the translation is protected until 2055. It is a local
+  // book, not a shipped one - its whole rule directory is gitignored, and a checkout without the
+  // source skips it the same way any missing source is skipped. What the repository keeps from this
+  // one is nothing. The reason it is worth the exception is that it is argument, not narrative:
+  // a reply that has to hold a position for a paragraph has almost no model to copy from here.
+  bread: {
+    dir: 'bread',
+    from: sourcePath('\u9762\u5305\u4E0E\u81EA\u7531'),
+    emptyScroll: null,
+    source: 'local PDF, Commercial Press 1982, trans. Ba Jin (in copyright until 2055)',
+    splitVolume: false,
+    note: 'Seventeen chapters plus the appendix and the front matter. The text was extracted from a Word-to-PDF layout, so it arrived with a running header on every page and a hard wrap at the margin; both were removed and the result is checked chapter by chapter. Footnotes are kept and marked, because this is a translation and the translator is half of what the book is.',
   },
 };
 

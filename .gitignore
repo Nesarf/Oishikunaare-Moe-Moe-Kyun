@@ -7,3 +7,9 @@ Thumbs.db
 # large, and this repository is public. Only the derived files (manifest, quotes, exemplars, formula)
 # are tracked. Rebuild with: MMK_CORPUS_SOURCE=<downloads dir> node scripts/gen-corpus.mjs --book <id>
 rules/corpus/*/full.txt
+
+# One book is excluded down to its derived files, because its translation is still in copyright:
+# Ba Jin's Chinese Kropotkin, and Ba Jin died in 2005. quotes.json and exemplars.json hold sentences
+# from that translation, so they stay local with it. A checkout without this directory simply skips
+# the book - the same path any missing source takes - which is why nothing has to know it is special.
+rules/corpus/bread/

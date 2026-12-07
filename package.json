@@ -62,7 +62,7 @@
     "check:ascii": "node scripts/check-ascii.mjs",
     "check:portable": "node scripts/check-portable.mjs",
     "check:version": "node scripts/check-version.mjs",
-    "check:generated": "npm run gen:rules -- --check && npm run gen:kaomoji -- --check && npm run gen:voices -- --check && node scripts/gen-corpus.mjs --check && node scripts/gen-corpus.mjs --book suzumiya --check && node scripts/gen-corpus.mjs --book kojiki --check && node scripts/gen-corpus.mjs --book manyo --check && node scripts/gen-corpus.mjs --book shishuo --check && node scripts/gen-corpus.mjs --book nahan --check && node scripts/gen-corpus.mjs --book spice --check",
+    "check:generated": "npm run gen:rules -- --check && npm run gen:kaomoji -- --check && npm run gen:voices -- --check && node scripts/gen-corpus.mjs --check && node scripts/gen-corpus.mjs --book suzumiya --check && node scripts/gen-corpus.mjs --book kojiki --check && node scripts/gen-corpus.mjs --book manyo --check && node scripts/gen-corpus.mjs --book shishuo --check && node scripts/gen-corpus.mjs --book nahan --check && node scripts/gen-corpus.mjs --book spice --check && node scripts/gen-corpus.mjs --book bread --check",
     "prepublishOnly": "npm run verify",
     "verify": "npm run check:ascii && npm run check:portable && npm run check:version && npm run check:generated && npm run build && npm run selfcheck && npm run acceptance && npm run test:portable && npm run test:adapters && npm run test:client-patch && npm run test:hygiene",
     "acceptance": "node test/acceptance.mjs",
