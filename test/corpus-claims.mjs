@@ -6,6 +6,12 @@
  * other copy of those figures - the reminder pool, the rule text, the changelog - was written by
  * hand, and until this file existed nothing checked any of them against that truth.
  *
+ * A second kind of quoted figure needed a second kind of source. The benches report what this
+ * machine's own session store looks like, and both READMEs quote their first results. Those cannot
+ * be recomputed: the store is not the same store, and both benches sample "the largest sessions", a
+ * set that changes as sessions grow and older ones are retired. `rules/bench-baseline.json` records
+ * that one measurement, and the claims at the end of the list hold the prose to the record.
+ *
  * The cost of that gap is on the record. The brief computed adversative pairs as
  * `count * 10000 / sentences` and labelled the result "/1k", so every figure it printed was ten
  * times its real value; the hand-written reminders were copied from that output and carried the
@@ -45,11 +51,20 @@ const UNITS = { '\u5341': 10, '\u767E': 100, '\u5343': 1000 };
 const NUMERAL = '[\u96F6\u4E00\u4E8C\u4E24\u4E09\u56DB\u4E94\u516D\u4E03\u516B\u4E5D\u5341\u767E\u5343\u70B9]+';
 
 /**
- * Read one figure, in either the Chinese numerals the rule text uses or the Arabic ones the
- * changelog uses. "three point five" -> 3.5, "forty-one" -> 41, "41.3" -> 41.3.
+ * The English words the English README uses for a count. It says "the five largest sessions" and
+ * "the floor of three bare commands", so a reader that knew only digits and Han characters would
+ * refuse to read the paragraph it was quoting.
+ */
+const WORD_DIGITS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10 };
+
+/**
+ * Read one figure, in whichever notation the prose chose: Arabic digits ("41.3"), an English word
+ * ("five"), or Chinese numerals. "three point five" -> 3.5, "forty-one" -> 41.
  */
 function parseNumeral(text) {
   if (/^[0-9]+(\.[0-9]+)?$/.test(text)) return Number(text);
+  const word = text.toLowerCase();
+  if (Object.hasOwn(WORD_DIGITS, word)) return WORD_DIGITS[word];
   // The English README groups thousands with commas: 1,469,947.
   if (/^[0-9]{1,3}(,[0-9]{3})+$/.test(text)) return Number(text.replaceAll(',', ''));
   const [head, tail] = text.split('\u70B9');
@@ -83,6 +98,14 @@ function parseNumeral(text) {
  * different questions, and a claim has to name which one it means.
  */
 function shapeOf(book, source = 'formula') {
+  // The baseline is a different kind of source: not a corpus this package measures, but a record of
+  // one measurement of a session store, taken on the date it names. `book` then names which bench
+  // rather than which book, and what comes back is that bench's recorded figures.
+  if (source === 'baseline') {
+    const record = path.join(ROOT, 'rules', 'bench-baseline.json');
+    if (!fs.existsSync(record)) return null;
+    return JSON.parse(fs.readFileSync(record, 'utf8'))[book] ?? null;
+  }
   const file = path.join(CORPUS, book, source === 'manifest' ? 'manifest.json' : 'formula.json');
   if (!fs.existsSync(file)) return null;
   const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -272,9 +295,221 @@ const CLAIMS = [
     expect: (s) => s.chars,
     unit: 'characters',
   },
+  // The benches, whose figures record one measurement rather than a live truth. Same discipline, a
+  // different kind of source: the eight books ship with the package, so their numbers are recomputed
+  // on every run, while a session store does not ship and both benches sample "the largest sessions",
+  // a set that changes as sessions grow and older ones are retired. `rules/bench-baseline.json`
+  // records the measurement that was taken once, on the dates it names, and these claims hold the
+  // prose to that record. Change a figure in a README and one of them fails; re-measure the machine
+  // and they still pass, because the record is right to keep its own numbers. Whether the record can
+  // still be reproduced is a separate question, and the record answers it itself.
+  {
+    id: 'session count in the thinking baseline, Chinese readme',
+    where: ['readme'],
+    re: /(\d+) \u6761\u4F1A\u8BDD/,
+    book: 'thinking',
+    source: 'baseline',
+    expect: (s) => s.sessions,
+    unit: 'sessions',
+    precision: 0,
+  },
+  {
+    id: 'reasoning message count in the thinking baseline, Chinese readme',
+    where: ['readme'],
+    re: /(\d+) \u6761\u5E26 reasoning/,
+    book: 'thinking',
+    source: 'baseline',
+    expect: (s) => s.withReasoning,
+    unit: 'messages',
+    precision: 0,
+  },
+  {
+    id: 'CJK share in the thinking baseline, Chinese readme',
+    where: ['readme'],
+    re: /CJK ([0-9]+\.[0-9]+)%/,
+    book: 'thinking',
+    source: 'baseline',
+    expect: (s) => s.cjkPercent,
+    unit: 'per cent of letters',
+    precision: 1,
+  },
+  {
+    id: 'Latin share in the thinking baseline, Chinese readme',
+    where: ['readme'],
+    re: /\u62C9\u4E01 ([0-9]+\.[0-9]+)%/,
+    book: 'thinking',
+    source: 'baseline',
+    expect: (s) => s.latinPercent,
+    unit: 'per cent of letters',
+    precision: 1,
+  },
+  {
+    id: 'how many sessions the rules baseline sampled, Chinese readme',
+    where: ['readme'],
+    re: new RegExp(`\uFF08(${NUMERAL})\u4E2A\u6700\u5927\u7684\u4F1A\u8BDD`),
+    book: 'rules',
+    source: 'baseline',
+    expect: (s) => s.limit,
+    unit: 'sessions sampled',
+    precision: 0,
+  },
+  {
+    id: 'block count in the rules baseline, Chinese readme',
+    where: ['readme'],
+    re: /\uFF0C(\d+) \u5757\uFF09/,
+    book: 'rules',
+    source: 'baseline',
+    expect: (s) => s.blocks,
+    unit: 'blocks',
+    precision: 0,
+  },
+  {
+    id: 'share carrying a banned glyph in the rules baseline, Chinese readme',
+    where: ['readme'],
+    re: /([0-9]+\.[0-9]+)% \u7684\u5757\u5E26\u8FC7/,
+    book: 'rules',
+    source: 'baseline',
+    expect: (s) => s.symbolBlocksPercent,
+    unit: 'per cent of blocks',
+    precision: 1,
+  },
+  {
+    id: 'glyph density in the rules baseline, Chinese readme',
+    where: ['readme'],
+    re: /\u6BCF\u5343\u5B57 ([0-9]+\.[0-9]+) \u4E2A/,
+    book: 'rules',
+    source: 'baseline',
+    expect: (s) => s.glyphsPerThousandChars,
+    unit: 'per thousand characters',
+    precision: 2,
+  },
+  {
+    id: 'share at the bare-command floor in the rules baseline, Chinese readme',
+    where: ['readme'],
+    re: /([0-9]+\.[0-9]+)% \u7684\u5757\u8FBE\u5230/,
+    book: 'rules',
+    source: 'baseline',
+    expect: (s) => s.tickBlocksPercent,
+    unit: 'per cent of blocks',
+    precision: 1,
+  },
+  {
+    id: 'the bare-command floor itself, Chinese readme',
+    where: ['readme'],
+    re: new RegExp(`(${NUMERAL})\u6B21\u5355\u5B57\u547D\u4EE4`),
+    book: 'rules',
+    source: 'baseline',
+    expect: (s) => s.tickFloor,
+    unit: 'bare commands',
+    precision: 0,
+  },
+  {
+    id: 'session count in the thinking baseline, English readme',
+    where: ['readmeEn'],
+    re: /over (\d+) sessions and/,
+    book: 'thinking',
+    source: 'baseline',
+    expect: (s) => s.sessions,
+    unit: 'sessions',
+    precision: 0,
+  },
+  {
+    id: 'reasoning message count in the thinking baseline, English readme',
+    where: ['readmeEn'],
+    // The README wraps between the figure and "reasoning messages", so whitespace here is not a space.
+    re: /sessions\s+and\s+([0-9,]+)\s+reasoning messages/,
+    book: 'thinking',
+    source: 'baseline',
+    expect: (s) => s.withReasoning,
+    unit: 'messages',
+    precision: 0,
+  },
+  {
+    id: 'CJK share in the thinking baseline, English readme',
+    where: ['readmeEn'],
+    re: /([0-9]+\.[0-9]+)% CJK against/,
+    book: 'thinking',
+    source: 'baseline',
+    expect: (s) => s.cjkPercent,
+    unit: 'per cent of letters',
+    precision: 1,
+  },
+  {
+    id: 'Latin share in the thinking baseline, English readme',
+    where: ['readmeEn'],
+    re: /against ([0-9]+\.[0-9]+)% Latin/,
+    book: 'thinking',
+    source: 'baseline',
+    expect: (s) => s.latinPercent,
+    unit: 'per cent of letters',
+    precision: 1,
+  },
+  {
+    id: 'how many sessions the rules baseline sampled, English readme',
+    where: ['readmeEn'],
+    // Spelled out in English here, which is why the numeral reader knows the words.
+    re: /the (\w+) largest sessions/,
+    book: 'rules',
+    source: 'baseline',
+    expect: (s) => s.limit,
+    unit: 'sessions sampled',
+    precision: 0,
+  },
+  {
+    id: 'block count in the rules baseline, English readme',
+    where: ['readmeEn'],
+    re: /sessions, ([0-9,]+) blocks/,
+    book: 'rules',
+    source: 'baseline',
+    expect: (s) => s.blocks,
+    unit: 'blocks',
+    precision: 0,
+  },
+  {
+    id: 'share carrying a banned glyph in the rules baseline, English readme',
+    where: ['readmeEn'],
+    re: /([0-9]+\.[0-9]+)% of blocks/,
+    book: 'rules',
+    source: 'baseline',
+    expect: (s) => s.symbolBlocksPercent,
+    unit: 'per cent of blocks',
+    precision: 1,
+  },
+  {
+    id: 'glyph density in the rules baseline, English readme',
+    where: ['readmeEn'],
+    re: /at ([0-9]+\.[0-9]+) per thousand characters/,
+    book: 'rules',
+    source: 'baseline',
+    expect: (s) => s.glyphsPerThousandChars,
+    unit: 'per thousand characters',
+    precision: 2,
+  },
+  {
+    id: 'share at the bare-command floor in the rules baseline, English readme',
+    where: ['readmeEn'],
+    re: /([0-9]+\.[0-9]+)% reached the floor/,
+    book: 'rules',
+    source: 'baseline',
+    expect: (s) => s.tickBlocksPercent,
+    unit: 'per cent of blocks',
+    precision: 1,
+  },
+  {
+    id: 'the bare-command floor itself, English readme',
+    where: ['readmeEn'],
+    // The README wraps between "three" and "bare commands", so this is the same lesson as the
+    // stock-opener claim above: whitespace in prose is not a space.
+    re: /reached the floor of (\w+)\s+bare/,
+    book: 'rules',
+    source: 'baseline',
+    expect: (s) => s.tickFloor,
+    unit: 'bare commands',
+    precision: 0,
+  },
 ];
 
-/** Load the four bodies of prose, each as one searchable string. */
+/** Load every body of prose, each as one searchable string. */
 function loadProse() {
   const reminders = JSON.parse(fs.readFileSync(REMINDERS, 'utf8'));
   const rules = JSON.parse(fs.readFileSync(RULES, 'utf8'));
@@ -324,7 +559,8 @@ for (const claim of CLAIMS) {
       // rather than silently matched against nothing.
       const found = claim.where.filter((where) => claim.re.test(prose[where]));
       if (found.length > 0) {
-        throw new Error(`claims about "${claim.book}" in ${found.join(', ')} but that book is not on disk`);
+        const owner = claim.source === 'baseline' ? 'the baseline record' : `the "${claim.book}" corpus`;
+        throw new Error(`claims about ${owner} in ${found.join(', ')} but it is not on disk`);
       }
       return;
     }
@@ -338,9 +574,10 @@ for (const claim of CLAIMS) {
       }
       seen += 1;
       const stated = parseNumeral(match[1]);
-      // The prose is allowed to round; it is not allowed to be off by a factor. One decimal means
-      // the nearest tenth, a whole number means the nearest unit.
-      const tolerance = claim.precision === 0 ? 0.5 : 0.05;
+      // The prose is allowed to round; it is not allowed to be off by a factor. A whole number
+      // means the nearest unit, one decimal the nearest tenth, two the nearest hundredth, and a
+      // claim that names no precision is read to a tenth.
+      const tolerance = { 0: 0.5, 1: 0.05, 2: 0.005 }[claim.precision ?? 1];
       const close = Math.abs(stated - expected) < tolerance;
       if (!close) {
         throw new Error(

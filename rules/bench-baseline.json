@@ -1,0 +1,34 @@
+{
+  "note": "One measurement, transcribed from the changelog entry that first reported it. These figures describe a session store that no longer has the same shape, so they cannot be reproduced: both benches sample the store as it is, sessions keep growing while older ones are retired, and the largest sessions of one month are not the largest of the next. Every figure here is history. It is checked so that the prose quoting it keeps quoting the same history - not so that it can be confirmed against today's disk.",
+  "measured": {
+    "thinking": { "version": "0.11.0", "date": "2026-10-14" },
+    "rules": { "version": "0.61.0", "date": "2026-10-29" }
+  },
+  "thinking": {
+    "command": "npm run bench:thinking",
+    "sessions": 306,
+    "withReasoning": 52376,
+    "cjkPercent": 3.3,
+    "latinPercent": 96.7
+  },
+  "rules": {
+    "command": "npm run bench:rules -- --limit 5",
+    "limit": 5,
+    "blocks": 18062,
+    "symbolBlocksPercent": 40.8,
+    "glyphsPerThousandChars": 0.31,
+    "tickFloor": 3,
+    "tickBlocksPercent": 4.0
+  },
+  "recheck": {
+    "when": "2026-12-07",
+    "outcome": "the sample is gone",
+    "why": "The store holds 240 sessions now, not the 306 this baseline was taken over, and its five largest hold 18,898 reasoning blocks against 18,062 here. The block count alone proves nothing, because a session log only ever grows - but breaches went the other way: 4,912 blocks carry a banned glyph today, against the roughly 7,370 that 40.8% of 18,062 implies. More blocks with fewer breaches cannot be the same five sessions.",
+    "seen": {
+      "sessions": 240,
+      "thinking": { "withReasoning": 76229, "cjkPercent": 11.2, "latinPercent": 88.8 },
+      "largestFive": { "blocks": 18898, "symbolBlocksPercent": 26.0, "glyphsPerThousandChars": 0.2, "tickBlocksPercent": 12.9 },
+      "largestForty": { "blocks": 65005, "symbolBlocksPercent": 28.9, "glyphsPerThousandChars": 0.28, "tickBlocksPercent": 9.9 }
+    }
+  }
+}

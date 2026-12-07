@@ -1,5 +1,31 @@
 # Changelog
 
+## 0.86.10 - 2026-12-07
+
+- **The two benches are on the ledger: twenty more figures, and a record to hold them to.** Both
+  READMEs quote what `npm run bench:rules` and `npm run bench:thinking` first measured - 306 sessions
+  and 52,376 reasoning messages at 3.3% CJK against 96.7% Latin, then 18,062 reasoning blocks across
+  the five largest sessions, 40.8% of them carrying a banned glyph at 0.31 per thousand characters,
+  and 4.0% at the bare-command floor. Ten claims read each README; the English one needed the numeral
+  reader to know "five" and "three", which it now does.
+- Those figures needed a different kind of source, and the difference is the point. The eight books
+  ship with the package, so their measurements are recomputed on every run. A session store does not
+  ship, and both benches sample "the largest sessions", a set that changes as sessions grow and older
+  ones are retired. `rules/bench-baseline.json` records the one measurement that was taken, and every
+  claim holds the prose to that record. Change a figure in a README and that claim fails; change the
+  record and both READMEs fail, because they read the same record. Both directions were tried.
+- The record carries its own re-check, and the re-check failed. The store holds 240 sessions now, not
+  the 306 this baseline was taken over, and its five largest hold 18,898 blocks against 18,062 here.
+  The block count alone proves nothing, because a session log only grows - but breaches went the other
+  way: 4,912 blocks carry a banned glyph today, against the roughly 7,370 that 40.8% of 18,062
+  implies. More blocks with fewer breaches cannot be the same five sessions. So the record states
+  what it is, and both READMEs now say the same thing: this is history, and running the bench again
+  today draws a different sample.
+- The one wrong turn was the whitespace lesson again. The English README wraps between "three" and
+  "bare commands", so `/reached the floor of (\w+) bare/` matched nothing and the failure read "no
+  claim found". That is the third time a prose line break has beaten a pattern that assumed a space,
+  and the comment now says so where the pattern sits.
+
 ## 0.86.9 - 2026-12-06
 
 - **The English README is on the ledger too: the same five figures, in one sentence.** It states

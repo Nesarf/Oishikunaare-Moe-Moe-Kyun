@@ -281,7 +281,9 @@ carry a banned judgement glyph, how dense that is per thousand characters, and h
 bare-command floor. Baseline on this machine (the five largest sessions, 18,062 blocks): 40.8% of blocks
 carried at least one banned glyph at 0.31 per thousand characters, and 4.0% reached the floor of three
 bare commands. Run it before a rule change and after it on the same window - the number is the only
-evidence that the wording did anything.
+evidence that the wording did anything. Both baselines record what the rules were up against: the
+session store has since been cleaned and its largest sessions replaced, so running either one again
+today draws a different sample. They are history, not figures that can be recomputed.
 
 One rule separates the two halves, and it is not a style preference: **judging and sending are
 different jobs**. `src/portable.mjs` never writes anything - no message is appended, no transcript is
