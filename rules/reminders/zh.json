@@ -1,7 +1,7 @@
 {
   "locale": "zh",
-  "version": 7,
-  "note": "The standing reminder draws one line at random per step, never the same line twice in a row. Each line is a whole thought: a diagnosis and what to write instead, long enough to carry information. Lines added in version 7 are written to the shape the corpus measures: near twenty characters, a next move rather than a verdict on the last one, and a concrete thing to check.",
+  "version": 8,
+  "note": "The standing reminder draws one line at random per step, never the same line twice in a row. Each line is a whole thought: a diagnosis and what to write instead, long enough to carry information. Version 7 wrote lines to the shape the corpus measures: near twenty characters, a next move rather than a verdict on the last one, and a concrete thing to check. Version 8 adds eight lines that carry a number instead of an adjective, because the corpus can now answer the question those adjectives leave open: the four classical books use the contrastive pair zero times per thousand sentences and the modern argument uses thirty-five, so the rule's advice to use it less is wrong as stated and right only once the register is named.",
   "lines": [
     "写判断，不写下令：判断说出内容，下令只重复语气，两者差着一整段的信息量。",
     "一句「做。」不算思考，它宣布了动作，却没有说出要做的是什么，也没有说为什么现在做。",
@@ -596,6 +596,14 @@
     "一个动作配一个理由，两句就够。",
     "写下来的东西，明天自己还读得懂吗？",
     "这一步为什么要做，用一句话说明白。",
-    "把「大概」「可能」换成具体的条件。"
+    "把「大概」「可能」换成具体的条件。",
+    "古事记、万叶集、世说新语、呐喊四本的对立句式都是零，现代议论是每千句三十五次。你先分清自己在写哪一种。",
+    "面包与自由每千句有三十五次对立句式，那是它在论证。你这一段在论证，还是只在收尾？",
+    "「不是 X，而是 Y」把中间的推演省掉了，读者看见结论，看不见结论是怎么来的。",
+    "要强调对比，就把两半各自写完整一次；塞进一个句式里，读者只能自己补。",
+    "狼与香辛料每千句有五千多次套语，那是轻小说。你这句在写什么具体的东西？",
+    "「值得注意的是」「事实上」「换句话说」去掉之后意思不变，说明它们没有承重。",
+    "面包与自由全书十五句套语，狼与香辛料五千七百七十八句。同一个句式在不同文体里是两种东西。",
+    "先写你要说的事，再想怎么起头；起头想不出来的时候，多半是那件事还没想清楚。"
   ]
 }

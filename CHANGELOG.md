@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.86.0 - 2026-12-06
+
+- **Eight reminder lines now carry a number, and the number contradicts the rule they serve.**
+  The rules say to use `not X but Y` sparingly. Measured across the eight books, that construction
+  appears zero times per thousand sentences in the four classical works and thirty to thirty-five in
+  the modern argument - 35.0 in Kropotkin, 29.2 in Spice and Wolf, 21.8 in Suzumiya. So the advice is
+  wrong as written and right only once the register is named. Four lines name the register, four name
+  the stock phrases the same way (fifteen in Kropotkin against 5,778 in Spice and Wolf). The pool
+  itself sits at 3.4 per thousand, so it was already practising what it preached without ever
+  saying what "sparingly" meant.
+- **The brief reads all eight books.** It had been reading four by name since before the fifth was
+  added, and nothing failed: the files were generated, the checks passed, and the prompt described a
+  set that had stopped being the set. `SHIPPED_BOOKS` is a constant now, and the head sentence counts
+  books rather than saying "two". Measured after: 562 characters in Chinese against 300.
+- **The shape was already right.** The pool's median line is 25 characters and every one of the 594
+  sits inside the eight books' 6-41 range, so "rewrite the reminders to the corpus shape" had no gap
+  left to close. What the corpus could still give was a quantity where the rules had an adjective.
+
 ## 0.85.9 - 2026-12-06
 
 - **Three more books, and one of them broke the generator.** *Shishuo Xinyu* (37 gateways, 77,205
