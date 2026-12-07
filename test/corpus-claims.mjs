@@ -72,11 +72,19 @@ function parseNumeral(text) {
   return Number(`${whole}.${fraction}`);
 }
 
-/** One measurement, read from the book that owns it. */
-function shapeOf(book) {
-  const file = path.join(CORPUS, book, 'formula.json');
+/**
+ * One measurement, read from the file that owns it.
+ *
+ * `formula.json` holds what the prose quotes about style. `manifest.json` holds the book's own
+ * character count - 764,108 for Genji against the formula's 764,123, because the formula counts only
+ * the characters left after whitespace is stripped from the body. Both are true; they answer
+ * different questions, and a claim has to name which one it means.
+ */
+function shapeOf(book, source = 'formula') {
+  const file = path.join(CORPUS, book, source === 'manifest' ? 'manifest.json' : 'formula.json');
   if (!fs.existsSync(file)) return null;
-  return JSON.parse(fs.readFileSync(file, 'utf8')).book;
+  const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+  return source === 'manifest' ? { chars: raw.chars } : raw.book;
 }
 
 /** A rate per thousand sentences, rounded the way the prose rounds it. */
@@ -157,6 +165,58 @@ const CLAIMS = [
     unit: 'per thousand sentences',
     precision: 1,
   },
+  // The README states six figures about the two shipped books in one sentence, and each one has a
+  // phrase of its own around it, so no two claims compete for the same match.
+  {
+    id: 'genji character count in the readme',
+    where: ['readme'],
+    re: new RegExp(`\u6E90\u6C0F\u7269\u8BED\u5728 (\\d+) \u5B57\u91CC`),
+    book: 'genji',
+    source: 'manifest',
+    expect: (s) => s.chars,
+    unit: 'characters',
+  },
+  {
+    id: 'genji adversative pair count in the readme',
+    where: ['readme'],
+    re: new RegExp(`\u300D(\\d+) \u6B21\u3001\u5957\u8BED`),
+    book: 'genji',
+    expect: (s) => s.adversativePairs,
+    unit: 'whole book',
+  },
+  {
+    id: 'genji stock phrase count in the readme',
+    where: ['readme'],
+    re: new RegExp(`\u5957\u8BED (\\d+) \u6B21\uFF0C\u51C9\u5BAB`),
+    book: 'genji',
+    expect: (s) => s.stockPhrases,
+    unit: 'whole book',
+  },
+  {
+    id: 'suzumiya character count in the readme',
+    where: ['readme'],
+    re: new RegExp(`\u51C9\u5BAB\u5728 (\\d+) \u5B57\u91CC\u662F`),
+    book: 'suzumiya',
+    source: 'manifest',
+    expect: (s) => s.chars,
+    unit: 'characters',
+  },
+  {
+    id: 'suzumiya adversative pair count in the readme',
+    where: ['readme'],
+    re: new RegExp(`\u51C9\u5BAB\u5728 \\d+ \u5B57\u91CC\u662F (\\d+) \u6B21\u4E0E`),
+    book: 'suzumiya',
+    expect: (s) => s.adversativePairs,
+    unit: 'whole book',
+  },
+  {
+    id: 'suzumiya stock phrase count in the readme',
+    where: ['readme'],
+    re: new RegExp(`\u6B21\u4E0E (\\d+) \u6B21\uFF1B`),
+    book: 'suzumiya',
+    expect: (s) => s.stockPhrases,
+    unit: 'whole book',
+  },
 ];
 
 /** Load the four bodies of prose, each as one searchable string. */
@@ -175,6 +235,9 @@ function loadProse() {
     // sentences whose verb states a current measurement are checked, and each claim above names
     // its own phrase.
     changelog: fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8'),
+    // The README states the two shipped books' sizes and counts, which is the reader's first and
+    // sometimes only view of what the corpus measured.
+    readme: fs.readFileSync(path.join(ROOT, 'README.zh-CN.md'), 'utf8'),
   };
 }
 
@@ -197,8 +260,9 @@ const shapes = new Map();
 
 for (const claim of CLAIMS) {
   check(`${claim.id} matches "${claim.book}"`, () => {
-    if (!shapes.has(claim.book)) shapes.set(claim.book, shapeOf(claim.book));
-    const shape = shapes.get(claim.book);
+    const key = `${claim.book}:${claim.source ?? 'formula'}`;
+    if (!shapes.has(key)) shapes.set(key, shapeOf(claim.book, claim.source));
+    const shape = shapes.get(key);
     if (shape === null) {
       // A book that is not on disk cannot be claimed about. The reminder must then be absent too,
       // rather than silently matched against nothing.

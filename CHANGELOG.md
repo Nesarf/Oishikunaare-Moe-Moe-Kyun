@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.86.8 - 2026-12-06
+
+- **The README's figures are on the ledger: six of them, in one sentence.** It states both shipped
+  books' size and both counts - Genji's 764,108 characters with 13 adversative pairs and 519 stock
+  phrases, Suzumiya's 1,469,947 with 155 and 1,587. Each number has a phrase of its own around it,
+  so no two claims compete for the same match, and each can be checked against the book it names.
+- The first attempt found a disagreement that turned out to be two different quantities, not an
+  error. `manifest.json` records Genji at 764,108 characters; `formula.json` records 764,123. The
+  formula counts only the characters left after whitespace is stripped from the body, and it is that
+  number the per-thousand rates divide by - while the README, and a reader, mean the size of the
+  book. Both are true, and a claim now has to name which file it is talking about (`source:
+  'manifest'`). Suzumiya happens to agree at 1,469,947 either way, which is why the difference
+  showed up on one book only.
+- Breaking the figure on purpose makes the test name it - "readme says 764109 but genji measures
+  764108" - so the failure says which of the five bodies of prose is wrong.
+
 ## 0.86.7 - 2026-12-06
 
 - **The changelog is on the ledger too, but only where it claims something about the present.**
