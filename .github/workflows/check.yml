@@ -36,6 +36,15 @@ jobs:
           node scripts/gen-voices.mjs --check
           node scripts/gen-corpus.mjs --check
           node scripts/gen-corpus.mjs --book suzumiya --check
+          node scripts/gen-corpus.mjs --book kojiki --check
+          node scripts/gen-corpus.mjs --book manyo --check
+          node scripts/gen-corpus.mjs --book shishuo --check
+          node scripts/gen-corpus.mjs --book nahan --check
+          node scripts/gen-corpus.mjs --book spice --check
+      # `bread` is absent from that list on purpose: its source text is gitignored along with the
+      # rest of the book, so a checkout has nothing to regenerate it from. Its formula.json is
+      # tracked, and the claims step below reads it; only a machine that holds the source can check
+      # that file against the source. `npm run verify` does, on such a machine.
       - name: lib/index.js is not stale
         run: node scripts/build.mjs --check
       - name: Selfcheck
@@ -52,3 +61,10 @@ jobs:
       # shipped: a concatenation operator, an unexpanded placeholder, a replacement character.
       - name: Hygiene of the injected text
         run: node test/hygiene.mjs
+      # The package's own prose, judged by the package's own judges.
+      - name: The package obeys its own rules
+        run: node test/self-application.mjs
+      # A figure copied into prose must still equal the measurement it came from. This is the step
+      # that would have caught the brief printing pairs per ten thousand and calling it per thousand.
+      - name: Figures in prose match the measurements
+        run: node test/corpus-claims.mjs

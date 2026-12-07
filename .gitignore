@@ -10,6 +10,9 @@ rules/corpus/*/full.txt
 
 # One book is excluded down to its derived files, because its translation is still in copyright:
 # Ba Jin's Chinese Kropotkin, and Ba Jin died in 2005. quotes.json and exemplars.json hold sentences
-# from that translation, so they stay local with it. A checkout without this directory simply skips
-# the book - the same path any missing source takes - which is why nothing has to know it is special.
-rules/corpus/bread/
+# from that translation, so they stay local with it. formula.json is a measurement - counts and
+# medians, not a sentence from the book - so it is tracked like the other seven. Without it a
+# checkout could not check the figures the reminder pool and the changelog quote about this book,
+# which is exactly what `test/corpus-claims.mjs` does.
+rules/corpus/bread/*
+!rules/corpus/bread/formula.json

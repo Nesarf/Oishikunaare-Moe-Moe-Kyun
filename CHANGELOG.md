@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.86.13 - 2026-12-07
+
+- **CI was running eleven of the thirteen checks.** `.github/workflows/check.yml` stopped at the
+  hygiene step, so `test/corpus-claims.mjs` and `test/self-application.mjs` - the two steps added in
+  0.86.10 and 0.86.12 - never ran on a push. The run for 0.86.12 passed, and it passed with two
+  fewer checks than `npm run verify` runs locally. Both are steps of their own now, and the claims
+  step carries the sentence that says why it exists.
+- It could not simply be added, and that part is worth recording. `rules/corpus/bread/` was
+  gitignored down to nothing, because its translation is Ba Jin's and still in copyright. With the
+  directory absent, the claims test failed three claims with "claims about the bread corpus ... but
+  it is not on disk" - measured by renaming the directory aside and back.
+- So `formula.json` for that book is tracked now, and the other four files stay local. A formula is
+  counts and medians, not a sentence from the translation; `quotes.json` and `exemplars.json` are
+  where the sentences live, and they are still ignored. The gitignore comment claimed "nothing has
+  to know it is special", which had stopped being true, so it now says what is tracked and why.
+- The generated-corpus step grew as well: it checked the default book and Suzumiya while a checkout
+  holds seven. Kojiki, Manyoshu, Shishuo Xinyu, Nahan and Spice are checked now. `bread` is still
+  absent from that list, because regenerating needs the source text a checkout does not have - so on
+  CI its formula is read but never re-derived, and `npm run verify` on a machine holding the source
+  is what checks it against that source.
+- Verified the CI shape directly: with `formula.json` the only file left in that directory, the
+  claims test passes all thirty-nine.
+
 ## 0.86.12 - 2026-12-07
 
 - **The package now answers to its own judges.** `test/self-application.mjs` reads the five
