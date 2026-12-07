@@ -25,6 +25,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
+import { briefRules } from '../src/index.js';
+
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(HERE, '..');
 const CORPUS = path.join(ROOT, 'rules', 'corpus');
@@ -91,7 +93,7 @@ function rate(count, sentences) {
 const CLAIMS = [
   {
     id: 'bread adversative pair rate',
-    where: ['reminders', 'rules'],
+    where: ['reminders', 'rules', 'brief'],
     re: new RegExp(`\u9762\u5305\u4E0E\u81EA\u7531(?:\u662F)?\u6BCF\u5343\u53E5(${NUMERAL})\u6B21`),
     book: 'bread',
     expect: (s) => rate(s.adversativePairs, s.sentences),
@@ -128,13 +130,17 @@ const CLAIMS = [
   },
 ];
 
-/** Load the two bodies of prose, each as one searchable string. */
+/** Load the three bodies of prose, each as one searchable string. */
 function loadProse() {
   const reminders = JSON.parse(fs.readFileSync(REMINDERS, 'utf8'));
   const rules = JSON.parse(fs.readFileSync(RULES, 'utf8'));
   return {
     reminders: reminders.lines.join('\n'),
     rules: rules.bannedSymbols,
+    // The brief is re-injected every step and the full rules arrive once at the session opening.
+    // They are two hand-written texts that talk about the same things, which is exactly how a
+    // figure got corrected in one and left standing in the other. Both are prose to this test.
+    brief: briefRules('zh'),
   };
 }
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.86.6 - 2026-12-06
+
+- **The brief is prose the claims test reads now.** The full rule set arrives once at the session
+  opening and a shorter brief is re-injected every step. They are two hand-written texts that talk
+  about the same things, and that is how a figure got corrected in one and left standing in the
+  other. `corpus-claims.mjs` imports `briefRules('zh')` and checks it beside the reminder pool and
+  the generated rule text, so one claim is verified in all three places it appears.
+- The figure exists twice in the source - once in the full rule set, once in the brief - which is
+  why the two texts can disagree at all. Breaking only one of them makes the test name that source
+  ("brief says 35 but bread measures 3.5"), so a failure says which body of prose is wrong rather
+  than only that something is. Merging the two texts into one source was considered and dropped:
+  they serve different injection points and differ in length by a factor of twenty, so the useful
+  guarantee is agreement where they overlap, not a single body of text.
+
 ## 0.86.5 - 2026-12-06
 
 - **A figure copied into prose is checked against its measurement now.** `rules/corpus/<book>/formula.json`
