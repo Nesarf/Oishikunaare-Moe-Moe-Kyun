@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.86.1 - 2026-12-06
+
+- **The rule that fixes sentence length had both numbers backwards.** It said a line of dialogue runs
+  about a dozen characters and an explanation about thirty. Measured across the eight books by whether
+  a sentence carries one of the four quotation marks, dialogue comes to a median of 26 and exposition
+  to 22: dialogue was set twelve characters too short, exposition eight too long, and the two were
+  pointing in opposite directions. The Chinese text says twenty-four and twenty-two now. The English
+  text said "a dozen" and "two dozen", which matched neither, and says two dozen for both - the two
+  figures really are that close once the register is separated. The Japanese text already said
+  ten-odd words and twenty-odd and needed no change, so it is the version that was right.
+- The split is the same one `formula.json` uses for dialogue share - a sentence belongs to dialogue
+  when it carries a quotation mark. The whole-book median that file records is neither figure and
+  never was, which is why neither number had ever been checked.
+
 ## 0.86.0 - 2026-12-06
 
 - **Eight reminder lines now carry a number, and the number contradicts the rule they serve.**
