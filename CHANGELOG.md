@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.86.2 - 2026-12-06
+
+- **"A long reply needs laying out" now says how long.** The rule carried no figure and no detector,
+  so it was advice a reader could agree with and then break without noticing. It is stated as a
+  count of things now: three paragraphs, or about a hundred and twenty characters, get a short
+  heading between the parts. The figure is checkable against the corpus - the median paragraph
+  length across the eight books is 40.5, so three of them is 122, and the range 25 to 84 means a
+  paragraph over 84 characters is longer than any of the eight books ever writes.
+- The two halves agree rather than one being derived from the other: three things is a claim about
+  structure, a hundred and twenty characters is the same boundary measured in length. Either one
+  trips the rule.
+- Nothing in the code ever measured this. `paragraphs` and `paragraphMedian` exist, but only inside
+  the corpus statistics - the rule was text with no judge behind it, which is why the figure had
+  never been asked for.
+
 ## 0.86.1 - 2026-12-06
 
 - **The rule that fixes sentence length had both numbers backwards.** It said a line of dialogue runs
