@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.86.9 - 2026-12-06
+
+- **The English README is on the ledger too: the same five figures, in one sentence.** It states
+  Genji's construction count, stock-opener count and size, and Suzumiya's pair count, stock-phrase
+  count and size, with thousands grouped by commas. Six claims check them, each anchored by enough
+  of the sentence to be the only match.
+- The number parser learned the comma grouping. The first run then failed with "no claim found",
+  not with a wrong figure: the README wraps between "stock openers" and the number, and the pattern
+  required a space. Whitespace in prose is not a space, so the pattern now says `\s+`.
+- Breaking a figure on purpose makes the test name it, and the name says which book: changing
+  Suzumiya's stock count to 1,588 failed only the Suzumiya claim in the English README and left the
+  Chinese one passing, because they are two separate claims about two separate texts.
+
 ## 0.86.8 - 2026-12-06
 
 - **The README's figures are on the ledger: six of them, in one sentence.** It states both shipped

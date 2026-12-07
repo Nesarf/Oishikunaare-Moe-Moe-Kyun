@@ -50,6 +50,8 @@ const NUMERAL = '[\u96F6\u4E00\u4E8C\u4E24\u4E09\u56DB\u4E94\u516D\u4E03\u516B\u
  */
 function parseNumeral(text) {
   if (/^[0-9]+(\.[0-9]+)?$/.test(text)) return Number(text);
+  // The English README groups thousands with commas: 1,469,947.
+  if (/^[0-9]{1,3}(,[0-9]{3})+$/.test(text)) return Number(text.replaceAll(',', ''));
   const [head, tail] = text.split('\u70B9');
   let total = 0;
   let current = 0;
@@ -217,6 +219,59 @@ const CLAIMS = [
     expect: (s) => s.stockPhrases,
     unit: 'whole book',
   },
+  // The English README carries the same five figures in one sentence, with thousands grouped by
+  // commas. Each claim uses enough of the sentence around its number to be the only match.
+  {
+    id: 'genji adversative pair count in the English readme',
+    where: ['readmeEn'],
+    re: /construction ([0-9,]+) times and stock/,
+    book: 'genji',
+    expect: (s) => s.adversativePairs,
+    unit: 'whole book',
+  },
+  {
+    id: 'genji stock phrase count in the English readme',
+    where: ['readmeEn'],
+    // The README wraps between "stock openers" and the figure, so whitespace here is not a space.
+    re: /stock openers\s+([0-9,]+)\s+times\s+in/,
+    book: 'genji',
+    expect: (s) => s.stockPhrases,
+    unit: 'whole book',
+  },
+  {
+    id: 'genji character count in the English readme',
+    where: ['readmeEn'],
+    re: /stock openers\s+[0-9,]+\s+times\s+in\s+([0-9,]+)\s+characters/,
+    book: 'genji',
+    source: 'manifest',
+    expect: (s) => s.chars,
+    unit: 'characters',
+  },
+  {
+    id: 'suzumiya adversative pair count in the English readme',
+    where: ['readmeEn'],
+    re: /series reaches ([0-9,]+) and/,
+    book: 'suzumiya',
+    expect: (s) => s.adversativePairs,
+    unit: 'whole book',
+  },
+  {
+    id: 'suzumiya stock phrase count in the English readme',
+    where: ['readmeEn'],
+    re: /series reaches [0-9,]+ and ([0-9,]+) in/,
+    book: 'suzumiya',
+    expect: (s) => s.stockPhrases,
+    unit: 'whole book',
+  },
+  {
+    id: 'suzumiya character count in the English readme',
+    where: ['readmeEn'],
+    re: /and [0-9,]+ in ([0-9,]+) - one habit/,
+    book: 'suzumiya',
+    source: 'manifest',
+    expect: (s) => s.chars,
+    unit: 'characters',
+  },
 ];
 
 /** Load the four bodies of prose, each as one searchable string. */
@@ -238,6 +293,7 @@ function loadProse() {
     // The README states the two shipped books' sizes and counts, which is the reader's first and
     // sometimes only view of what the corpus measured.
     readme: fs.readFileSync(path.join(ROOT, 'README.zh-CN.md'), 'utf8'),
+    readmeEn: fs.readFileSync(path.join(ROOT, 'README.md'), 'utf8'),
   };
 }
 
