@@ -1,0 +1,209 @@
+#!/usr/bin/env node
+/**
+ * Corpus claims: a figure copied into prose must still equal the measurement it came from.
+ *
+ * `rules/corpus/<book>/formula.json` is the only truth about what the eight books measure. Every
+ * other copy of those figures - the reminder pool, the rule text, the changelog - was written by
+ * hand, and until this file existed nothing checked any of them against that truth.
+ *
+ * The cost of that gap is on the record. The brief computed adversative pairs as
+ * `count * 10000 / sentences` and labelled the result "/1k", so every figure it printed was ten
+ * times its real value; the hand-written reminders were copied from that output and carried the
+ * same error through two releases. A second reminder read Spice and Wolf's total stock-phrase count
+ * as a per-thousand rate. Both survived a full `npm run verify`, because every check that ran was
+ * asking a different question.
+ *
+ * So this is narrow on purpose. It does not scan prose for numbers and guess what they mean. It
+ * lists the claims that exist, states which measurement each one refers to, and fails when the
+ * prose and the measurement disagree. A claim that stops being found in the prose is also a
+ * failure, because a claim that quietly disappears takes its coverage with it.
+ *
+ * Usage: node test/corpus-claims.mjs
+ */
+
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const ROOT = path.resolve(HERE, '..');
+const CORPUS = path.join(ROOT, 'rules', 'corpus');
+const REMINDERS = path.join(ROOT, 'rules', 'reminders', 'zh.json');
+const RULES = path.join(ROOT, 'rules', 'zh.json');
+
+/**
+ * The Chinese numerals the prose actually uses. Kept as escapes because `check-ascii` owns this
+ * file and a literal CJK character here would fail that scan.
+ */
+const DIGITS = {
+  '\u96F6': 0, '\u4E00': 1, '\u4E8C': 2, '\u4E24': 2, '\u4E09': 3, '\u56DB': 4,
+  '\u4E94': 5, '\u516D': 6, '\u4E03': 7, '\u516B': 8, '\u4E5D': 9,
+};
+const UNITS = { '\u5341': 10, '\u767E': 100, '\u5343': 1000 };
+const NUMERAL = '[\u96F6\u4E00\u4E8C\u4E24\u4E09\u56DB\u4E94\u516D\u4E03\u516B\u4E5D\u5341\u767E\u5343\u70B9]+';
+
+/**
+ * Read one Chinese numeral, integer or with a single `\u70B9` decimal point.
+ * "three point five" -> 3.5, "forty-one" -> 41, "five thousand seven hundred seventy-eight" -> 5778.
+ */
+function parseNumeral(text) {
+  const [head, tail] = text.split('\u70B9');
+  let total = 0;
+  let current = 0;
+  for (const ch of head) {
+    if (Object.hasOwn(DIGITS, ch)) {
+      current = DIGITS[ch];
+      continue;
+    }
+    if (Object.hasOwn(UNITS, ch)) {
+      total += (current === 0 ? 1 : current) * UNITS[ch];
+      current = 0;
+      continue;
+    }
+    throw new Error(`unexpected numeral character ${ch} in "${text}"`);
+  }
+  const whole = total + current;
+  if (tail === undefined) return whole;
+  const fraction = [...tail].map((ch) => DIGITS[ch]).join('');
+  if (fraction.includes('undefined')) throw new Error(`unreadable decimal in "${text}"`);
+  return Number(`${whole}.${fraction}`);
+}
+
+/** One measurement, read from the book that owns it. */
+function shapeOf(book) {
+  const file = path.join(CORPUS, book, 'formula.json');
+  if (!fs.existsSync(file)) return null;
+  return JSON.parse(fs.readFileSync(file, 'utf8')).book;
+}
+
+/** A rate per thousand sentences, rounded the way the prose rounds it. */
+function rate(count, sentences) {
+  return Math.round((count * 1000 * 10) / sentences) / 10;
+}
+
+/**
+ * Every claim the prose makes about a measurement.
+ *
+ * Each entry names the files it is expected to appear in, the sentence it appears in, and the
+ * measurement it must equal. `where` lists which corpus of prose to search: `reminders` for the
+ * hand-written pool, `rules` for the generated rule text.
+ */
+const CLAIMS = [
+  {
+    id: 'bread adversative pair rate',
+    where: ['reminders', 'rules'],
+    re: new RegExp(`\u9762\u5305\u4E0E\u81EA\u7531(?:\u662F)?\u6BCF\u5343\u53E5(${NUMERAL})\u6B21`),
+    book: 'bread',
+    expect: (s) => rate(s.adversativePairs, s.sentences),
+    unit: 'per thousand sentences',
+    precision: 1,
+  },
+  {
+    id: 'spice stock phrase rate',
+    where: ['reminders'],
+    re: new RegExp(`\u72FC\u4E0E\u9999\u8F9B\u6599\u6BCF\u5343\u53E5\u6709(${NUMERAL})\u53E5\u5957\u8BED`),
+    book: 'spice',
+    expect: (s) => rate(s.stockPhrases, s.sentences),
+    unit: 'per thousand sentences',
+    // The prose rounds this one to a whole number ("forty-one"), which is a reading choice rather
+    // than an error: 41.3 is 41 to the nearest sentence. What must not survive is a rate off by a
+    // factor of ten, which no rounding can produce.
+    precision: 0,
+  },
+  {
+    id: 'bread stock phrase total',
+    where: ['reminders'],
+    re: new RegExp(`\u5168\u4E66(${NUMERAL})\u53E5\u5957\u8BED`),
+    book: 'bread',
+    expect: (s) => s.stockPhrases,
+    unit: 'whole book',
+  },
+  {
+    id: 'spice stock phrase total',
+    where: ['reminders'],
+    re: new RegExp(`\u72FC\u4E0E\u9999\u8F9B\u6599(${NUMERAL})\u53E5\u3002`),
+    book: 'spice',
+    expect: (s) => s.stockPhrases,
+    unit: 'whole book',
+  },
+];
+
+/** Load the two bodies of prose, each as one searchable string. */
+function loadProse() {
+  const reminders = JSON.parse(fs.readFileSync(REMINDERS, 'utf8'));
+  const rules = JSON.parse(fs.readFileSync(RULES, 'utf8'));
+  return {
+    reminders: reminders.lines.join('\n'),
+    rules: rules.bannedSymbols,
+  };
+}
+
+let failures = 0;
+let passes = 0;
+
+function check(name, fn) {
+  try {
+    fn();
+    passes += 1;
+    console.log(`pass  ${name}`);
+  } catch (error) {
+    failures += 1;
+    console.log(`FAIL  ${name}\n      ${String(error.message).split('\n')[0]}`);
+  }
+}
+
+const prose = loadProse();
+const shapes = new Map();
+
+for (const claim of CLAIMS) {
+  check(`${claim.id} matches "${claim.book}"`, () => {
+    if (!shapes.has(claim.book)) shapes.set(claim.book, shapeOf(claim.book));
+    const shape = shapes.get(claim.book);
+    if (shape === null) {
+      // A book that is not on disk cannot be claimed about. The reminder must then be absent too,
+      // rather than silently matched against nothing.
+      const found = claim.where.filter((where) => claim.re.test(prose[where]));
+      if (found.length > 0) {
+        throw new Error(`claims about "${claim.book}" in ${found.join(', ')} but that book is not on disk`);
+      }
+      return;
+    }
+
+    const expected = claim.expect(shape);
+    let seen = 0;
+    for (const where of claim.where) {
+      const match = claim.re.exec(prose[where]);
+      if (match === null) {
+        throw new Error(`no claim found in ${where}; the number may have been dropped or reworded`);
+      }
+      seen += 1;
+      const stated = parseNumeral(match[1]);
+      // The prose is allowed to round; it is not allowed to be off by a factor. One decimal means
+      // the nearest tenth, a whole number means the nearest unit.
+      const tolerance = claim.precision === 0 ? 0.5 : 0.05;
+      const close = Math.abs(stated - expected) < tolerance;
+      if (!close) {
+        throw new Error(
+          `${where} says ${stated} but ${claim.book} measures ${expected} (${claim.unit}); `
+            + `quoted as "${match[0]}"`,
+        );
+      }
+    }
+    if (seen !== claim.where.length) {
+      throw new Error(`expected ${claim.where.length} copy(or copies), checked ${seen}`);
+    }
+  });
+}
+
+// Coverage, stated out loud: a claim list that matches nothing still reports success per claim only
+// if each claim is checked, so this asserts that the two prose files were both read and non-empty.
+check('the prose was actually read', () => {
+  const sizes = Object.entries(prose).map(([name, text]) => `${name}=${text.length}`);
+  for (const [name, text] of Object.entries(prose)) {
+    if (text.length === 0) throw new Error(`${name} is empty; nothing could have been checked`);
+  }
+  console.log(`      read ${sizes.join(' ')}`);
+});
+
+console.log(`\n${failures === 0 ? `all corpus claims hold (${passes})` : `${failures} corpus claim(s) failed`}`);
+process.exit(failures === 0 ? 0 : 1);

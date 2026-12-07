@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.86.5 - 2026-12-06
+
+- **A figure copied into prose is checked against its measurement now.** `rules/corpus/<book>/formula.json`
+  was the only truth about what the eight books measure, and every other copy of those figures was
+  written by hand - the reminder pool, the rule text, the changelog - with nothing comparing the
+  copies to the original. `test/corpus-claims.mjs` lists the claims that exist, names the
+  measurement each one refers to, and fails when the prose and the measurement disagree. It is wired
+  into `npm run verify`, so the next such error fails at the moment it is introduced.
+- The gap this closes is on the record: the brief computed adversative pairs per ten thousand
+  sentences and labelled them per thousand, and the hand-written reminders copied from that output
+  carried the same ten-fold error through two releases while a full `verify` passed every time. To
+  confirm the new test would have caught it, the figure in the reminder pool was temporarily changed
+  back to its wrong value; the test failed with "reminders says 35 but bread measures 3.5", and
+  passed again once the value was restored.
+- Rounding is allowed and a factor is not. Each claim declares the precision the prose rounds to, so
+  "forty-one" against a measurement of 41.3 passes while a figure off by ten cannot. A claim whose
+  sentence disappears from the prose is also a failure, because a claim that quietly vanishes takes
+  its coverage with it.
+
 ## 0.86.4 - 2026-12-06
 
 - **The brief's "per thousand sentences" figure was ten times too high.** The divisor multiplied by
