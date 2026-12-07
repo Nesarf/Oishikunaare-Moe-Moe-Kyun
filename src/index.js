@@ -1008,12 +1008,7 @@ export function makeRulesResolver(options) {
       // of their lines ride with the rules, so the way those books look at things is in front of the
       // model on every step instead of waiting for a notice that a reply already went wrong.
       const corpusBrief = assembled.enabled && user.corpusBrief !== false
-        ? renderCorpusBrief([
-          readCorpus(options.corpusDir, 'genji'),
-          readCorpus(options.corpusDir, 'suzumiya'),
-          readCorpus(options.corpusDir, 'kojiki'),
-          readCorpus(options.corpusDir, 'manyo'),
-        ], {
+        ? renderCorpusBrief(SHIPPED_BOOKS.map((book) => readCorpus(options.corpusDir, book)), {
           locale: assembled.locale,
           seed: renderSeedOf(user.kaomojiRotate, now),
           samples: typeof user.corpusSamples === 'number' ? user.corpusSamples : 3,
@@ -3587,6 +3582,20 @@ export function readCorpus(dir, book) {
 }
 
 /**
+ * The books whose measured shape rides with the rules.
+ *
+ * This list used to be the four names written out at the call site, and the reason it is a constant
+ * now is that the other four were added to `rules/corpus` and to `gen-corpus` while this file kept
+ * reading the original four. Nothing failed: the brief simply described a set that had stopped being
+ * the set. A book that is generated but not named here is a file nobody reads, which is the one thing
+ * the brief itself says a corpus must not be.
+ *
+ * A name that is not on this machine reads as null and drops out of the rendering, so listing a local
+ * book (bread is one) costs a checkout without it nothing.
+ */
+export const SHIPPED_BOOKS = ['genji', 'suzumiya', 'kojiki', 'manyo', 'shishuo', 'nahan', 'spice', 'bread'];
+
+/**
  * Render what the corpora measured, together with a few lines kept from them.
  *
  * A corpus that only exists as a file nobody reads is a download, not a reference. The block below
@@ -3656,12 +3665,15 @@ export function renderCorpusBrief(records, options) {
     }
   }
   const newline = String.fromCharCode(10);
+  // The count is `books.length`, not `SHIPPED_BOOKS.length`: a checkout without the local book renders
+  // seven shapes and should say seven. The sentence used to read "two books" long after the fourth
+  // was added, which is how a brief starts describing a set that no longer exists.
   const head = locale === 'zh'
-    ? `\u3010\u8BED\u6599\u00B7\u884C\u6587\u3011${figures.join('\u3002')}\u3002\n\u8FD9\u91CC\u7684\u6570\u5B57\u662F\u4E24\u672C\u4E66\u91CF\u51FA\u6765\u7684\u5F62\u72B6\uFF0C\u5B66\u7684\u662F\u5B83\u4EEC\u770B\u4E1C\u897F\u7684\u65B9\u5F0F\uFF1A`
+    ? `\u3010\u8BED\u6599\u00B7\u884C\u6587\u3011${figures.join('\u3002')}\u3002\n\u8FD9\u91CC\u7684\u6570\u5B57\u662F${books.length}\u672C\u4E66\u91CF\u51FA\u6765\u7684\u5F62\u72B6\uFF0C\u5B66\u7684\u662F\u5B83\u4EEC\u770B\u4E1C\u897F\u7684\u65B9\u5F0F\uFF1A`
     // The first line closes with a backtick, not a quote mark. Written as a quote, the template literal
     // runs past the newline, and the concatenation operator plus its opening quote land inside the
     // prompt: the block read "two books. What'" then a line beginning "+ ' to take from them".
-    : `CORPUS - HOW THE PROSE MOVES. ${figures.join('. ')}. These are measurements of two books. What`
+    : `CORPUS - HOW THE PROSE MOVES. ${figures.join('. ')}. These are measurements of ${books.length} books. What`
       + ' to take from them is the way they look at things:';
   const tail = locale === 'zh'
     ? '\u53E5\u5B50\u53EF\u4EE5\u957F\u53EF\u4EE5\u77ED\uFF0C\u4F46\u6BCF\u4E00\u53E5\u8981\u843D\u5728\u5177\u4F53\u7684\u4E1C\u897F\u4E0A\u3002'
