@@ -71,6 +71,30 @@ const ZH = Object.freeze({
     emptyBlock: '\uFF08\u6B64\u5377\u65E0\u6B63\u6587\u3002\uFF09',
     emptyScroll: '',
   },
+  // Three Chinese prose books. The first two are traditional characters as Wikisource holds them;
+  // they are left that way rather than converted, because a conversion is another chance to change
+  // the text. What that costs is stated in each note.
+  shishuo: {
+    title: '\u4E16\u8BF4\u65B0\u8BED',
+    author: '\u5218\u4E49\u5E86',
+    translator: '\u5218\u5B5D\u6807\u6CE8',
+    emptyBlock: '\uFF08\u6B64\u95E8\u65E0\u6B63\u6587\u3002\uFF09',
+    emptyScroll: '',
+  },
+  nahan: {
+    title: '\u5450\u558A',
+    author: '\u9C81\u8FC5',
+    translator: '',
+    emptyBlock: '\uFF08\u6B64\u7BC7\u65E0\u6B63\u6587\u3002\uFF09',
+    emptyScroll: '',
+  },
+  spice: {
+    title: '\u72FC\u4E0E\u9999\u8F9B\u6599',
+    author: '\u652F\u4ED3\u51BB\u7802',
+    translator: '',
+    emptyBlock: '\uFF08\u6B64\u7AE0\u65E0\u6B63\u6587\u3002\uFF09',
+    emptyScroll: '',
+  },
 });
 
 const BOOKS = {
@@ -112,6 +136,37 @@ const BOOKS = {
     // the brief prints them apart from the Chinese ones rather than beside them.
     locale: 'ja',
     note: 'One text file plus character offsets per volume, twenty in all. This is a kun-yomi edition: the readings ride in parentheses after the characters. It is Japanese, so its numbers are not comparable to the Chinese books - what it contributes is lines, not proportions.',
+  },
+  // Two republican-era prose books, both held by Wikisource in traditional characters. They are not
+  // converted: a conversion is a second hand on the text, and the shape numbers do not need it. What
+  // does need saying is that the stock-phrase list is written in simplified, so its count is low
+  // here by construction - the note says that instead of letting the number look like a finding.
+  shishuo: {
+    dir: 'shishuo',
+    from: sourcePath('\u4E16\u8BF4\u65B0\u8BED'),
+    emptyScroll: null,
+    source: 'zh.wikisource.org/wiki/\u4E16\u8BF4\u65B0\u8BED (public domain, Liu Yiqing d. 444)',
+    splitVolume: false,
+    note: 'Thirty-six gateways plus the preface: short anecdotes, many of them a single exchange. Traditional characters, so stockPhrases reads low against a simplified list; the sentence shape is what this book is here for.',
+  },
+  nahan: {
+    dir: 'nahan',
+    from: sourcePath('\u5450\u558A'),
+    emptyScroll: null,
+    source: 'zh.wikisource.org/wiki/\u5450\u558A (public domain, Lu Xun d. 1936)',
+    splitVolume: false,
+    note: 'Fifteen pieces including the preface. Traditional characters, same caveat as shishuo. The chapter that opens with the narrator unable to name his own subject is the reason this book is worth measuring at all.',
+  },
+  // A modern genre novel, and the only book here that is neither public domain nor classical. It is
+  // in the set because its prose is the closest thing to what a chat reply has to do: keep a scene
+  // moving, put an object in the reader's hand, and let two people talk past each other.
+  spice: {
+    dir: 'spice',
+    from: sourcePath('\u72FC\u4E0E\u9999\u8F9B\u6599'),
+    emptyScroll: null,
+    source: 'wenku8.net/novel/0/5 (crawled 2026-12-06, 199 chapters)',
+    splitVolume: true,
+    note: 'Simplified Chinese, one file per chapter named volume__chapter. That naming is not cosmetic: the harvest dropped the volume and ninety-six chapter names collided without it, so scripts/rename-sw.mjs rebuilt them from the crawl report. Main run, short pieces, side colours, Spring Log and the BD extras are all in the set.',
   },
 };
 
@@ -236,7 +291,9 @@ function proportions(text) {
     sentences: list.length,
     sentenceMedian: median(sentenceLens),
     sentenceP90: percentile(sentenceLens, 90),
-    sentenceMax: sentenceLens.length > 0 ? Math.max(...sentenceLens) : 0,
+    // Math.max(...arr) spreads the array into the argument list, and a three-million-character book
+    // has enough sentences to blow the stack doing it. A reduce has no such ceiling.
+    sentenceMax: sentenceLens.reduce((best, n) => (n > best ? n : best), 0),
     paragraphs: paras.length,
     paragraphMedian: median(paras.map((p) => p.length)),
     dialogueShare: list.length === 0 ? 0 : Math.round((dialogue / list.length) * 1000) / 10,

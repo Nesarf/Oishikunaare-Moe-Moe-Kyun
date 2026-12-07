@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.85.9 - 2026-12-06
+
+- **Three more books, and one of them broke the generator.** *Shishuo Xinyu* (37 gateways, 77,205
+  characters), *Call to Arms* (15 pieces, 76,613) and *Spice and Wolf* (199 chapters, 3,191,018) are
+  in the corpus and in `check:generated`. The last one found a real ceiling: `Math.max(...lengths)`
+  spreads the array into the argument list, and a three-million-character book has enough sentences
+  to overflow the stack doing it. It is a reduce now, and a book that ships is a book that has been
+  measured end to end.
+- **The Ah Q chapter was a redirect stub, and the redirect had the answer.** The Wikisource page
+  titled with a full-width Q redirects to the one titled with a half-width Q, and that second title
+  is the page that holds the prose; the earlier harvest had taken the two-line stub at face value.
+  The chapter is now 22,145 characters over eight sections. The cleaner that writes it is kept beside
+  the fetch, because the page is not a ProofreadPage transclusion - it carries a nested header table
+  and a licence box after the story - and both had to be cut at named boundaries rather than by
+  guessing.
+- **The Spice and Wolf chapters had to be renamed before they could be read.** The harvest wrote
+  `<seq>_<chapter>.txt` and dropped the volume, so ninety-six chapter names collided - the shortest
+  chapter name appeared twenty-four times. The crawl report still held the page titles (a volume, a
+  space, then the chapter), which is the only surviving record of the volume, so a script rebuilds
+  the names as `<seq>_<volume>__<chapter>.txt`. 199 files, 199 distinct names, no text moved.
+- Shishuo Xinyu and Call to Arms are held in traditional characters, as Wikisource has them, and are
+  not converted. The stock-phrase list those books are measured against is written in simplified, so
+  that one count reads low by construction. Both notes say so, because a number that looks like a
+  finding is worse than a number that says what it cannot see.
+
 ## 0.85.8 - 2026-12-06
 
 - **The books themselves left the repository.** `rules/corpus/*/full.txt` was tracked and committed -
