@@ -45,10 +45,11 @@ const UNITS = { '\u5341': 10, '\u767E': 100, '\u5343': 1000 };
 const NUMERAL = '[\u96F6\u4E00\u4E8C\u4E24\u4E09\u56DB\u4E94\u516D\u4E03\u516B\u4E5D\u5341\u767E\u5343\u70B9]+';
 
 /**
- * Read one Chinese numeral, integer or with a single `\u70B9` decimal point.
- * "three point five" -> 3.5, "forty-one" -> 41, "five thousand seven hundred seventy-eight" -> 5778.
+ * Read one figure, in either the Chinese numerals the rule text uses or the Arabic ones the
+ * changelog uses. "three point five" -> 3.5, "forty-one" -> 41, "41.3" -> 41.3.
  */
 function parseNumeral(text) {
+  if (/^[0-9]+(\.[0-9]+)?$/.test(text)) return Number(text);
   const [head, tail] = text.split('\u70B9');
   let total = 0;
   let current = 0;
@@ -128,9 +129,37 @@ const CLAIMS = [
     expect: (s) => s.stockPhrases,
     unit: 'whole book',
   },
+  // The changelog records history, so most of its figures are deliberately not checked: an entry
+  // that says the brief once printed 35.0 is recording a past error, and 35.0 is what it should
+  // say. Only sentences that state what a measurement IS get checked here, and they are found by
+  // the verb rather than by being the newest entry - "runs to" and "a measurement of" are how this
+  // changelog says "this is the current value", while "said 35.0" and "35.0 in Kropotkin" are how
+  // it says "that was the old value".
+  // The figure must be a decimal, not merely a run of the characters a decimal is made of. The
+  // first version accepted `[0-9.]+`, and the changelog entry that documents this very rule then
+  // quoted the phrase as "runs to ... per thousand" - the ellipsis matched, and the claim failed
+  // trying to read a numeral made of dots. A rule quoted in prose is still prose the rule reads.
+  {
+    id: 'bread rate, stated as current in the changelog',
+    where: ['changelog'],
+    re: /runs to ([0-9]+\.[0-9]+) per thousand/,
+    book: 'bread',
+    expect: (s) => rate(s.adversativePairs, s.sentences),
+    unit: 'per thousand sentences',
+    precision: 1,
+  },
+  {
+    id: 'spice rate, stated as current in the changelog',
+    where: ['changelog'],
+    re: /a measurement of ([0-9]+\.[0-9]+) passes/,
+    book: 'spice',
+    expect: (s) => rate(s.stockPhrases, s.sentences),
+    unit: 'per thousand sentences',
+    precision: 1,
+  },
 ];
 
-/** Load the three bodies of prose, each as one searchable string. */
+/** Load the four bodies of prose, each as one searchable string. */
 function loadProse() {
   const reminders = JSON.parse(fs.readFileSync(REMINDERS, 'utf8'));
   const rules = JSON.parse(fs.readFileSync(RULES, 'utf8'));
@@ -141,6 +170,11 @@ function loadProse() {
     // They are two hand-written texts that talk about the same things, which is exactly how a
     // figure got corrected in one and left standing in the other. Both are prose to this test.
     brief: briefRules('zh'),
+    // The changelog is prose too, but most of its figures are history rather than claims about the
+    // present: an entry that says the brief once printed 35.0 is recording a past error. Only the
+    // sentences whose verb states a current measurement are checked, and each claim above names
+    // its own phrase.
+    changelog: fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8'),
   };
 }
 

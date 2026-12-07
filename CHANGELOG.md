@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.86.7 - 2026-12-06
+
+- **The changelog is on the ledger too, but only where it claims something about the present.**
+  Most of its figures are history: an entry saying the brief once printed 35.0 is recording a past
+  error, and 35.0 is exactly what it should say. Checking those against today's measurement would
+  flag the honest record as a bug, so the changelog is read only through the two verbs it uses to
+  state a current value - "runs to ... per thousand" and "a measurement of ..." - while "said 35.0"
+  and "35.0 in Kropotkin" stay historical and unread.
+- Breaking the changelog figure on purpose makes the test name it: "changelog says 35.5 but bread
+  measures 3.5". A failure therefore says which of the four bodies of prose is wrong - the reminder
+  pool, the generated rule text, the brief, or this file - rather than only that something is.
+
 ## 0.86.6 - 2026-12-06
 
 - **The brief is prose the claims test reads now.** The full rule set arrives once at the session
