@@ -2,3 +2,8 @@ node_modules/
 *.log
 .DS_Store
 Thumbs.db
+
+# Corpus source text and the generated full text stay local: they are somebody else's prose, they are
+# large, and this repository is public. Only the derived files (manifest, quotes, exemplars, formula)
+# are tracked. Rebuild with: MMK_CORPUS_SOURCE=<downloads dir> node scripts/gen-corpus.mjs --book <id>
+rules/corpus/*/full.txt

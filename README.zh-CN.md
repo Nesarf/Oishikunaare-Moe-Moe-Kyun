@@ -527,7 +527,7 @@ npm run audit:session -- --json      # 机器可读
     mmk corpus --find 薰大将    查哪几回出现这个词，并给出上下文
     mmk corpus --json           同样的内容，机器可读
 
-语料是《源氏物语》丰子恺译本，2026-11-26 抓自 99csw.com/book/2540：57 个条目、764108 字；第四十一回「云隐」按传本只存题名。`rules/corpus/genji/` 下是 `full.txt`、`manifest.json` 与 `quotes.json`，`scripts/gen-corpus.mjs` 能从按回切分的目录重建这三份文件，`npm run check:generated` 会在它们与源不一致时报错。
+语料是《源氏物语》丰子恺译本，2026-11-26 抓自 99csw.com/book/2540：57 个条目、764108 字；第四十一回「云隐」按传本只存题名。`rules/corpus/genji/` 下是 `manifest.json`、`quotes.json`、`exemplars.json` 与 `formula.json`；`scripts/gen-corpus.mjs` 还会在旁边写一份 `full.txt`，那一份不进仓库 —— 原文与拼出来的全文都留在下载它的那台机器上，换一台就设 `MMK_CORPUS_SOURCE` 指过去，或者用 `--from` 指某一本的目录。`npm run check:generated` 会在派生文件与源不一致时报错，原文不在时说明一句就跳过，不把「没下载」当成漂移。
 
 另有一本同形制的语料：`rules/corpus/suzumiya/` 是《凉宫春日系列》（16 卷、104 条、1469947 字），用 `mmk corpus --book suzumiya` 读取。生成器按 `--book genji|suzumiya` 选书，`--check` 两本都核。放两本的理由是数字能对照：源氏物语在 764108 字里出现「不是……而是」13 次、套语 519 次，凉宫在 1469947 字里是 155 次与 1587 次；前者习惯看眼前的事物，后者习惯伸手去抓现成的话。
 

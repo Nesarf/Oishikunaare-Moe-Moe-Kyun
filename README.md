@@ -644,9 +644,12 @@ rather than a parse.
 
 The text is *The Tale of Genji* in Feng Zikai's Chinese rendering, crawled from `99csw.com/book/2540`
 on 2026-11-26: 57 entries and 764,108 characters, with the "Kumogakure" chapter kept as the title-only
-scroll it is in the received text. `rules/corpus/genji/` holds `full.txt`, `manifest.json` and
-`quotes.json`; `scripts/gen-corpus.mjs` rebuilds all three from a directory of per-chapter files, and
-`npm run check:generated` fails when they drift from it.
+scroll it is in the received text. `rules/corpus/genji/` holds `manifest.json`, `quotes.json`,
+`exemplars.json` and `formula.json`; `scripts/gen-corpus.mjs` also writes a `full.txt` beside them, and
+that one stays out of the repository - the source text and the assembled copy both live on the machine
+that downloaded them. Point `MMK_CORPUS_SOURCE` at another library to rebuild from it, or `--from` at
+one book's directory. `npm run check:generated` fails when the derived files drift from the source, and
+says plainly when the source is absent rather than treating a missing download as drift.
 
 A second book ships beside it: `rules/corpus/suzumiya/` carries the Haruhi Suzumiya series (16 volumes,
 104 entries, 1,469,947 characters) in the same shape, and `mmk corpus --book suzumiya` reads it. The

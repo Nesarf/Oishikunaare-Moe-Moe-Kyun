@@ -29,6 +29,16 @@ const argOf = (name) => {
   return i === -1 ? undefined : argv[i + 1];
 };
 
+/**
+ * Where the source books live. The originals are never committed: they are somebody else's text,
+ * they are large, and the repository is public. Only the derived files (manifest, quotes,
+ * exemplars, formula) ship. Point this elsewhere to build against a library of your own.
+ *
+ * Order: --from beats MMK_CORPUS_SOURCE beats the historical default.
+ */
+const SOURCE_ROOT = process.env.MMK_CORPUS_SOURCE || ['D:', 'DaShaoHuo', 'downloads'].join('/');
+const sourcePath = (title) => path.join(SOURCE_ROOT, title);
+
 // Escaped once, used by both books: the corpora are Chinese prose by definition.
 const ZH = Object.freeze({
   genji: {
@@ -66,7 +76,7 @@ const ZH = Object.freeze({
 const BOOKS = {
   genji: {
     dir: 'genji',
-    from: ['D:', 'DaShaoHuo', 'downloads', '\u6E90\u6C0F\u7269\u8BED'].join('/'),
+    from: sourcePath('\u6E90\u6C0F\u7269\u8BED'),
     emptyScroll: 43,
     source: '99csw.com/book/2540 (crawled 2026-11-26)',
     splitVolume: false,
@@ -74,7 +84,7 @@ const BOOKS = {
   },
   suzumiya: {
     dir: 'suzumiya',
-    from: ['D:', 'DaShaoHuo', 'downloads', '\u51C9\u5BAB\u6625\u65E5\u7CFB\u5217'].join('/'),
+    from: sourcePath('\u51C9\u5BAB\u6625\u65E5\u7CFB\u5217'),
     emptyScroll: null,
     source: 'bilinovel.com / linovelib.com (crawled 2026-11-26)',
     splitVolume: true,
@@ -85,7 +95,7 @@ const BOOKS = {
   // first belongs in running prose.
   kojiki: {
     dir: 'kojiki',
-    from: ['D:', 'DaShaoHuo', 'downloads', '\u53E4\u4E8B\u8BB0'].join('/'),
+    from: sourcePath('\u53E4\u4E8B\u8BB0'),
     emptyScroll: null,
     source: 'zh.wikisource.org/wiki/\u53E4\u4E8B\u8BB0 (public domain, 712)',
     splitVolume: false,
@@ -93,7 +103,7 @@ const BOOKS = {
   },
   manyo: {
     dir: 'manyo',
-    from: ['D:', 'DaShaoHuo', 'downloads', '\u4E07\u53F6\u96C6'].join('/'),
+    from: sourcePath('\u4E07\u53F6\u96C6'),
     emptyScroll: null,
     source: 'ja.wikisource.org/wiki/\u4E07\u8449\u96C6 (\u9E7F\u6301\u96C5\u6F84\u8A13\u8A02) (public domain)',
     splitVolume: false,
