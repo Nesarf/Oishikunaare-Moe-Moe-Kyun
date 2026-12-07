@@ -1984,7 +1984,7 @@ const faceKey = (face) => face
  * while a breach here is a shortage, which needs counting. Only prose is counted, and a face repeated
  * back to back is reported too - the rule asks for rotation, and the same face twice reads as a tic.
  * @param {string} text - the authored text of one assistant message.
- * @param {{ floor?: number }} [options] - sentences per face, five by default.
+ * @param {{ floor?: number }} [options] - sentences per face, three by default.
  * @returns {{ sentences: number, faces: number, needed: number, meets: boolean, repeated: string[], bare: boolean }} the verdict.
  */
 export function judgeKaomoji(text, options = {}) {

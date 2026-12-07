@@ -1,7 +1,7 @@
 {
   "name": "oishikunaare-moe-moe-kyun",
   "displayName": "Oishikunaare-Moe-Moe-Kyun",
-  "version": "0.86.11",
+  "version": "0.86.12",
   "description": "Output house rules for an AI agent - no check-mark or cross glyphs, no emoji, a kaomoji habit, the language it thinks in, and the shape of the thinking (a length floor, one script per text, a sentence at the end, no clock on itself) - with an optional tri-lingual moe voice layer. One core, four entries: a CLI (mmk), an MCP server, a Claude Code hook, and a DeepSeek Harness plugin that reaches every preset, workspace and subagent from one global prompt section.",
   "keywords": [
     "house-rules",
@@ -64,12 +64,13 @@
     "check:version": "node scripts/check-version.mjs",
     "check:generated": "npm run gen:rules -- --check && npm run gen:kaomoji -- --check && npm run gen:voices -- --check && node scripts/gen-corpus.mjs --check && node scripts/gen-corpus.mjs --book suzumiya --check && node scripts/gen-corpus.mjs --book kojiki --check && node scripts/gen-corpus.mjs --book manyo --check && node scripts/gen-corpus.mjs --book shishuo --check && node scripts/gen-corpus.mjs --book nahan --check && node scripts/gen-corpus.mjs --book spice --check && node scripts/gen-corpus.mjs --book bread --check",
     "prepublishOnly": "npm run verify",
-    "verify": "npm run check:ascii && npm run check:portable && npm run check:version && npm run check:generated && npm run build && npm run selfcheck && npm run acceptance && npm run test:portable && npm run test:adapters && npm run test:client-patch && npm run test:hygiene && npm run test:corpus-claims",
+    "verify": "npm run check:ascii && npm run check:portable && npm run check:version && npm run check:generated && npm run build && npm run selfcheck && npm run acceptance && npm run test:portable && npm run test:adapters && npm run test:client-patch && npm run test:hygiene && npm run test:self-application && npm run test:corpus-claims",
     "acceptance": "node test/acceptance.mjs",
     "test:portable": "node test/portable.mjs",
     "test:adapters": "node test/adapters.mjs",
     "test:client-patch": "node test/client-patch.mjs",
     "test:hygiene": "node test/hygiene.mjs",
+    "test:self-application": "node test/self-application.mjs",
     "test:corpus-claims": "node test/corpus-claims.mjs",
     "mmk": "node bin/mmk.mjs",
     "mcp": "node adapters/mcp.mjs",

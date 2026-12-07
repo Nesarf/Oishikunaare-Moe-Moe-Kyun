@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.86.12 - 2026-12-07
+
+- **The package now answers to its own judges.** `test/self-application.mjs` reads the five
+  documents that ship - both READMEs, the changelog, NOTICE and LICENSE - and runs the shipped
+  `offendingGlyphs` and `offendingEmoji` over each one. All five came back clean on the first run,
+  which is the point: a package that sells two bans, with its own prose demonstrating one of them,
+  is the same defect one level out, and nothing was watching for it. Proved by appending a banned
+  glyph to the English README: the check named it as "U+2713 at line 743", and removing the line
+  restored the file byte for byte.
+- The scan reads the files rather than a rendered prompt, because the file is what a reader sees on
+  the repository page and in the package listing. It does not walk `rules/`: the rule text names
+  code points by design, and `offendingGlyphs` already reads a mention like `U+2713` as a mention
+  rather than a glyph.
+- Coverage is asserted the way `test/hygiene.mjs` learned to assert it - every document present,
+  large enough that a truncated one cannot pass by being empty, and distinct from the others. A scan
+  that read one file five times used to report five clean files.
+- One real defect fixed on the way: the doc comment on `judgeKaomoji` said "five by default" while
+  the code directly below it falls back to 3. The README, the configuration fallback and the judge
+  all say three, so the comment was the only thing that was wrong.
+- `verify` is thirteen steps now.
+
 ## 0.86.11 - 2026-12-07
 
 - **A claim has to anchor on one place, not on at least one.** The ledger read each claim with a
