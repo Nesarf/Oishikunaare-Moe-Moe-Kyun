@@ -490,6 +490,8 @@ dsh --profile headless --patch "$DSH_HOME/house-rules-verify.yml" \
 - 思考语言那条通知同形：**软、一次漂移一条、有预算**。`languageCheck: false` 关掉，`languageCheckMax`（默认 3）
   是每会话预算。它只在两侧都值得下判断时才说话：思考至少 120 个字母，且读者以中文/日文为主；
   插件自己的通知也是 user 消息，但**永远不会被当成读者写的话**。
+  预算用尽之后 `languageLadder`（默认 `[4, 10, 50, 200, 800, 3200, 12800, 51200]`，单位是漂移次数）
+  每隔一档再提醒一次，而且每一次漂移都照样记进 HISTORY；`languageLadder: []` 退回只按预算。
 
 ### 看规则现在解析成什么
 

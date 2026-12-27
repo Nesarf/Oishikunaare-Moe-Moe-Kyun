@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.86.14 - 2026-12-27
+
+- **The thinking-language notice no longer goes silent after three drifts.** `languageMax` was a hard
+  budget: three notices per session, after which a session could keep thinking in Latin for the rest
+  of its life without one word more. The record shows it happening - one session collected three
+  notices each on 11-25, 12-04, 12-05 and 12-13, every time starting again from #1. A hard ceiling
+  only moves the silence later, so the notice now follows a ladder like the symbol one:
+  `languageLadder` (default `[4, 10, 50, 200, 800, 3200, 12800, 51200]`, in drifts) opens one notice
+  at each rung after the plain budget.
+- Every drift now calls `recordViolation` before the budget check, the way the thinking-habit check
+  does. Before, a drift past the budget produced neither a notice nor a count - HISTORY stopped at
+  three and hid what was happening.
+- The judge thresholds are untouched: at least 120 letters of thinking, CJK no higher than 25%, and a
+  reader who is at least 50% CJK. The new test drives twelve drifts and asserts the notices land at
+  1, 2, 3, 4 and 10.
+- `languageLadder: []` keeps the old plain-budget behaviour. Both READMEs list the new key.
+
 ## 0.86.13 - 2026-12-07
 
 - **CI was running eleven of the thirteen checks.** `.github/workflows/check.yml` stopped at the

@@ -586,6 +586,9 @@ of the newest reply and reminds when the floor is missed, or when the same face 
   turns it off and `languageCheckMax` (default 3) is the per-session budget. It only speaks when both
   sides are worth a claim: at least 120 letters of thinking, and a reader who mostly writes Chinese or
   Japanese. A plugin's own notice is a user message too, and it is never counted as the reader's words.
+  Past that budget, `languageLadder` (default `[4, 10, 50, 200, 800, 3200, 12800, 51200]`, counted in
+  drifts) reopens a notice at each rung, and every drift still records itself in HISTORY;
+  `languageLadder: []` leaves the plain budget in charge.
 
 ### Seeing what the rules resolve to
 

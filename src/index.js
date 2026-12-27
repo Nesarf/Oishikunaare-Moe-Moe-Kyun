@@ -4048,6 +4048,14 @@ export function makeSelfCheckHook(options) {
   const kaomojiCounts = new Map();
   const kaomojiRunCounts = new Map();
   const languageCounts = new Map();
+  // Thinking-language drifts counted, and the highest ladder rung already reported. Kept apart from
+  // `languageCounts`, which is the notice count the attempt number comes from: a long session that
+  // keeps drifting has to keep being reminded, and a rung must not spend the notice budget.
+  const languageDrifts = new Map();
+  const languageTiers = new Map();
+  const languageLadder = Array.isArray(options.languageLadder)
+    ? options.languageLadder.filter((value) => Number.isFinite(value) && value > 0).map((value) => Math.floor(value)).sort((a, b) => a - b)
+    : [];
   // Per-session budget for the thinking-habit notice. The key set beside `notified` records which
   // block was already answered, so looking at the same reply again on the next step costs nothing.
   const tickCounts = new Map();
@@ -4496,13 +4504,26 @@ export function makeSelfCheckHook(options) {
             if (verdict.mismatch) {
               const used = languageCounts.get(sessionId) ?? 0;
               notified.add(key);
-              if (used >= languageMax) {
-                options.log?.(`session ${sessionId}: thinking-language budget spent (${languageMax}), further drifts logged only`);
-              } else {
+              const drifts = (languageDrifts.get(sessionId) ?? 0) + 1;
+              languageDrifts.set(sessionId, drifts);
+              // Recorded whether or not a notice is still affordable: the drift is still happening,
+              // and a count that stops at the notice budget hides that from HISTORY.
+              recordViolation(sessionId, 'language');
+              if (used < languageMax) {
                 languageCounts.set(sessionId, used + 1);
-                recordViolation(sessionId, 'language');
-      notices.push(languageNotice(verdict, state.locale, { attempt: used + 1 }));
+                notices.push(languageNotice(verdict, state.locale, { attempt: used + 1 }));
                 options.log?.(`session ${sessionId}: thinking in Latin (${verdict.latin} letters vs ${verdict.cjk} CJK), reminder ${used + 1}/${languageMax}`);
+              } else {
+                const step = languageLadder.findIndex((threshold, index) => index >= (languageTiers.get(sessionId) ?? 0) && drifts >= threshold);
+                if (step >= 0) {
+                  languageTiers.set(sessionId, step + 1);
+                  languageCounts.set(sessionId, used + 1);
+                  notices.push(languageNotice(verdict, state.locale, { attempt: used + 1 }));
+                  options.log?.(`session ${sessionId}: thinking in Latin (${verdict.latin} letters vs ${verdict.cjk} CJK), language ladder ${step + 1} at ${drifts} drift(s)`);
+                } else if (!notified.has(`suppressed:language:${sessionId}`)) {
+                  notified.add(`suppressed:language:${sessionId}`);
+                  options.log?.(`session ${sessionId}: ${languageMax} language notice(s) sent, further drifts recorded only`);
+                }
               }
             }
           }
@@ -5096,6 +5117,12 @@ export function apply(ctx, config) {
       // The fourth rule's own self-check. Off with `languageCheck: false`; the budget is per session.
       language: initial.languageCheck !== false,
       languageMax: typeof initial.languageCheckMax === 'number' ? initial.languageCheckMax : 3,
+      // A ladder keeps a long session from going silent while the drift continues: the plain budget
+      // sends the first few reminders, then a rung opens at 4, 10, 50 ... drifts. Same shape as the
+      // symbol ladder; `languageLadder: []` turns the ladder off and leaves the plain budget in charge.
+      languageLadder: Array.isArray(initial.languageLadder)
+        ? initial.languageLadder
+        : [4, 10, 50, 200, 800, 3200, 12800, 51200],
       // The moe layer only steers when it is switched on; the voice table is read live so an edit to
       // rules/voices/<locale>.json lands on the next step.
       moe: first.moe !== 'off',

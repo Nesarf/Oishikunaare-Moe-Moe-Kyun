@@ -675,6 +675,50 @@ check('the thinking-language judge needs both sides to be worth a claim', () => 
   for (const text of [zhNotice, zhThird, enNotice]) assert.deepEqual(mod.offendingGlyphs(text), [], 'a notice never carries a banned glyph');
 });
 
+check('the language ladder reopens after the plain budget', async () => {
+  const hook = mod.makeSelfCheckHook({
+    max: 9,
+    kaomoji: false,
+    emoji: false,
+    language: true,
+    languageMax: 3,
+    languageLadder: [4, 10],
+    resolve: () => ({ enabled: true, locale: 'en', judge: { mode: 'deny' } }),
+  });
+  const reader = {
+    id: 'u1',
+    role: 'user',
+    source: { kind: 'user' },
+    content: [{ type: 'text', text: '\u8fd9\u662f\u4e00\u4e2a\u4e2d\u6587\u4f1a\u8bdd\uff0c\u8bfb\u8005\u7528\u4e2d\u6587\u8bf4\u8bdd\u3002' }],
+  };
+  const latin = 'The operator asked for a restart check, so I look at the listening port, compare the pid with the one in the state file, and decide whether a second start would collide with it.';
+  const reply = (n) => ({
+    id: `l${n}`,
+    role: 'assistant',
+    source: { kind: 'model', provider: 'deepseek-official', model: 'deepseek-flash' },
+    content: [{ type: 'thinking', text: `${latin} (${n})` }, { type: 'text', text: 'done' }],
+  });
+  const step = (messages) => hook(
+    { agent: { session: { id: 'lang-ladder' } }, messages },
+    async () => ({ kind: 'enter', messages }),
+  );
+  const noticesOf = (result) => result.messages
+    .filter((m) => typeof m.source?.kind === 'string' && m.source.kind.startsWith('plugin:'))
+    .map((m) => m.content.map((part) => part.text).join(''));
+
+  const built = [reader];
+  const counts = [];
+  for (let n = 1; n <= 12; n += 1) {
+    built.push(reply(n));
+    counts.push(noticesOf(await step(built)).length);
+  }
+  assert.deepEqual(counts.slice(0, 3), [1, 1, 1], 'the plain budget speaks at each of the first three drifts');
+  assert.equal(counts[3], 1, 'the first rung at drift 4 speaks');
+  assert.deepEqual(counts.slice(4, 9), [0, 0, 0, 0, 0], 'drifts 5 to 9 sit below the next rung');
+  assert.equal(counts[9], 1, 'the second rung at drift 10 speaks');
+  assert.deepEqual(counts.slice(10), [0, 0], 'drifts 11 and 12 wait for the next rung');
+});
+
 // The thinking habit: a block made of bare one-word commands. The rule text always named it; this is
 // the first criterion that can count it, and the first notice that answers it on the next step.
 check('the bare-command counter reads only lines that say nothing', () => {
