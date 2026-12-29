@@ -46,6 +46,18 @@ assert.equal(isOpenByDefault(patchedMin), true, 'the marker is readable in the m
 const minSecond = applyExpand(fileMin);
 assert.equal(minSecond.already, true, 'a second run on a minified bundle reports already patched, not a failure');
 
+// DSH 0.4.0 replaced GenericCommandCard, which carried the expanded state, with a component that
+// has none. There is no card anchor to match, so the disclosure half has to stand on its own.
+const pristineDisclosureOnly = `// fixture\n${EXPAND_STRINGS.oldDisclosureMin}\n// middle\nconst CommandStatusRow=()=>null;\n// tail\n`;
+const fileDisclosureOnly = fixture('disclosure-only', pristineDisclosureOnly);
+const onlyFirst = applyExpand(fileDisclosureOnly);
+assert.equal(onlyFirst.changed, true, 'a client with no card state is patched on the disclosure alone');
+const patchedOnly = fs.readFileSync(fileDisclosureOnly, 'utf8');
+assert.ok(patchedOnly.includes(EXPAND_STRINGS.newDisclosureMin), 'the disclosure is opened');
+assert.equal(patchedOnly.includes('const[expanded,setExpanded]=(0,react.useState)(true)'), false, 'no card state is invented');
+assert.equal(isOpenByDefault(patchedOnly), true, 'the marker reads as already patched');
+assert.equal(applyExpand(fileDisclosureOnly).already, true, 'a second run on it is not a failure');
+
 // Half of each pair is not a match: an upgrade that produced only one of the two shapes must fail loudly
 // rather than replace half the edit and leave the client inconsistent.
 const mixed = `// fixture\n${EXPAND_STRINGS.oldDisclosure}\n// middle\n${EXPAND_STRINGS.oldCardMin}\n// tail\n`;

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.86.16 - 2026-12-29
+
+- **`mmk expand` works again on DSH 0.4.0.** `GenericCommandCard` was replaced by `CommandStatusRow`
+  and no longer carries an `expanded` state, so the card half of the patch stopped matching and
+  `applyExpand` failed on the whole bundle. The disclosure half - the one that governs assistant
+  reasoning - still matched. A bundle with no card anchor is now patched on the disclosure alone; a
+  bundle carrying one card anchor but not the matching disclosure still fails as a mixed pair.
+  `isOpenByDefault` now keys on the disclosure marker alone.
+- Applied to the installed 0.4.0 client; the original is beside it as `client.js.orig` and
+  `mmk expand --revert` puts it back. Refresh the browser.
+- A new client-patch test covers the no-card shape.
+
 ## 0.86.15 - 2026-12-27
 
 - **The thinking-habit notice gets a ladder too.** `ticksMax` was a hard budget of two per session,

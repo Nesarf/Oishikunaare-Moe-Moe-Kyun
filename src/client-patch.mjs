@@ -83,13 +83,10 @@ export function guessDshRoot() {
 
 /** Whether this bundle already carries the default-open patch. */
 export function isOpenByDefault(text) {
-  if (!text.includes('collapsedVersions')) return false;
-  // The marker has to be read in the shape the build actually uses: a minified bundle never carries
-  // the spaced card opener, so asking only for that one made a second run report a failure instead of
-  // "already patched".
-  const openedSpaced = NEW_CARD.split('\n')[1];
-  const openedMin = NEW_CARD_MIN.slice(NEW_CARD_MIN.indexOf('const[expanded'));
-  return text.includes(openedSpaced) || text.includes(openedMin);
+  // The disclosure helper is the marker: the original tracks an expanded version and the patched
+  // form tracks collapsed versions, so this name appears only once the patch is in. The command
+  // card half is optional since DSH 0.4.0 dropped that component's expanded state.
+  return text.includes('collapsedVersions');
 }
 
 /**
@@ -109,11 +106,17 @@ export function applyExpand(file) {
     { disclosure: OLD_DISCLOSURE_MIN, card: OLD_CARD_MIN, nextDisclosure: NEW_DISCLOSURE_MIN, nextCard: NEW_CARD_MIN },
   ];
   const hit = sets.find((set) => text.includes(set.disclosure) && text.includes(set.card));
-  if (hit === undefined) return { already: false, changed: false, backup: null, failed: true };
+  // DSH 0.4.0 replaced GenericCommandCard with CommandStatusRow, which carries no expanded state at
+  // all. A bundle with no card anchor therefore still gets the disclosure half; a bundle carrying
+  // one card anchor but not the matching disclosure is still a mixed pair and must fail.
+  const hasAnyCard = sets.some((set) => text.includes(set.card));
+  const disclosureOnly = hasAnyCard ? undefined : sets.find((set) => text.includes(set.disclosure));
+  const chosen = hit ?? disclosureOnly;
+  if (chosen === undefined) return { already: false, changed: false, backup: null, failed: true };
   const backup = `${file}.orig`;
   if (!fs.existsSync(backup)) fs.copyFileSync(file, backup);
-  let next = text.replace(hit.disclosure, hit.nextDisclosure);
-  next = next.replace(hit.card, hit.nextCard);
+  let next = text.replace(chosen.disclosure, chosen.nextDisclosure);
+  if (hit !== undefined) next = next.replace(chosen.card, chosen.nextCard);
   fs.writeFileSync(file, next, 'utf8');
   return { already: false, changed: true, backup };
 }
