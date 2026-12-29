@@ -306,7 +306,9 @@ dsh plugin --profile web update github:Nesarf_Mollor/Oishikunaare-Moe-Moe-Kyun
 - `ticksCheck`（默认开）、`ticksFloor`（默认 3）与 `ticksCheckMax`（默认 2）控制思考习惯提醒：
   去掉引号与括号内的文字后，一段思考里出现 3 次以上「做。」「写。」「再看。」「好。」「快。」
   「简短。」这类单字命令句时，下一次回复会得到一次提醒。引用别人的话不算。
-  `ticksWindow`（默认 10）是它的窗口：按连续段落看，不是整块求和。
+  `ticksWindow`（默认 10）是它的窗口：按连续段落看，不是整块求和。预算用尽之后
+  `ticksLadder`（默认 `[4, 10, 50, 200, 800, 3200, 12800, 51200]`，单位是违规块数）每隔一档再提醒
+  一次，与符号、语言两条阶梯同形；`ticksLadder: []` 退回只按预算。
 - 另有四条「形状」检查，各自一个开关与一个预算，默认全开：`scriptCheck` / `scriptCheckMax`（默认 2）
   抓简繁混写与繁体漂移；`tailCheck` / `tailCheckMax`（默认 1）抓停在一个裸词上的段落结尾；
   `pressureCheck` / `pressureCheckMax`（默认 1）抓把时间压力写进思考的句子；
@@ -382,7 +384,7 @@ dsh plugin --profile web update github:Nesarf_Mollor/Oishikunaare-Moe-Moe-Kyun
   会话有预算、section 关掉时不 steer、已经踩了符号或 emoji 纪律的那一轮交给那条纪律。结构仍然豁免——
   表格或列表那种回复不该为了「没颜文字」被 steer。
 - 两道杠杆**共用同一份「每回合一次」的记录**，所以一轮最多只多跑一步：谁先命中，这一轮就归谁。
-- 通知预算用尽之后，**阶梯**（`symbolLadder`，默认 `[10, 50, 200]`）让长会话不至于静默：累计到这些
+- 通知预算用尽之后，**阶梯**（`symbolLadder`，默认 `[4, 10, 50, 200, 800, 3200, 12800, 51200]`）让长会话不至于静默：累计到这些
   数字时，即使会话预算已经用完，也会再发一条**累计通知** —— 于是提醒是「积累了多少」的函数，而不是
   「说过几次」的函数。`symbolLadder: []` 关掉它，只留普通预算。它存在的理由是实测：某条会话的思考里
   这类字形累计到 2230 个，而它最后一条通知早就发过了。

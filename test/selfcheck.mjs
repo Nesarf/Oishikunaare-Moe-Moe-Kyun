@@ -719,6 +719,46 @@ check('the language ladder reopens after the plain budget', async () => {
   assert.deepEqual(counts.slice(10), [0, 0], 'drifts 11 and 12 wait for the next rung');
 });
 
+check('the thinking-habit ladder reopens after the plain budget', async () => {
+  const hook = mod.makeSelfCheckHook({
+    max: 9,
+    kaomoji: false,
+    emoji: false,
+    language: false,
+    ticks: true,
+    ticksFloor: 3,
+    ticksMax: 2,
+    ticksLadder: [3, 8],
+    resolve: () => ({ enabled: true, locale: 'en', judge: { mode: 'deny' } }),
+  });
+  const block = '\u505A\u3002\n\u505A\u3002\n\u505A\u3002';
+  const reply = (n) => ({
+    id: `h${n}`,
+    role: 'assistant',
+    source: { kind: 'model', provider: 'deepseek-official', model: 'deepseek-flash' },
+    content: [{ type: 'thinking', text: block }],
+  });
+  const step = (messages) => hook(
+    { agent: { session: { id: 'ticks-ladder' } }, messages },
+    async () => ({ kind: 'enter', messages }),
+  );
+  const noticesOf = (result) => result.messages
+    .filter((m) => typeof m.source?.kind === 'string' && m.source.kind.startsWith('plugin:'))
+    .map((m) => m.content.map((part) => part.text).join(''));
+
+  const built = [];
+  const counts = [];
+  for (let n = 1; n <= 10; n += 1) {
+    built.push(reply(n));
+    counts.push(noticesOf(await step(built)).length);
+  }
+  assert.deepEqual(counts.slice(0, 2), [1, 1], 'the plain budget speaks at the first two blocks');
+  assert.equal(counts[2], 1, 'the first rung at block 3 speaks');
+  assert.deepEqual(counts.slice(3, 7), [0, 0, 0, 0], 'blocks 4 to 7 sit below the next rung');
+  assert.equal(counts[7], 1, 'the second rung at block 8 speaks');
+  assert.deepEqual(counts.slice(8), [0, 0], 'blocks 9 and 10 wait for the next rung');
+});
+
 // The thinking habit: a block made of bare one-word commands. The rule text always named it; this is
 // the first criterion that can count it, and the first notice that answers it on the next step.
 check('the bare-command counter reads only lines that say nothing', () => {
@@ -2388,6 +2428,25 @@ check('every configuration key the code reads appears in both READMEs', () => {
     const text = fs.readFileSync(path.join(ROOT, readme), 'utf8');
     const missing = [...keys].filter((key) => !text.includes(key)).sort();
     assert.deepEqual(missing, [], `${readme} never mentions: ${missing.join(', ')}`);
+  }
+});
+
+// The READMEs quote the ladder defaults; a quote that drifts from the code reads as a promise the
+// configuration will not keep. Extract each default from the source and require both READMEs to
+// carry the same literal.
+check('the ladder defaults the code ships are the ones both READMEs quote', () => {
+  const source = fs.readFileSync(path.join(ROOT, 'src', 'index.js'), 'utf8');
+  const readmes = ['README.md', 'README.zh-CN.md'].map((file) => ({
+    file,
+    text: fs.readFileSync(path.join(ROOT, file), 'utf8'),
+  }));
+  for (const name of ['ladder', 'languageLadder', 'ticksLadder']) {
+    const match = source.match(new RegExp(`${name}:\\s*Array\\.isArray\\(initial\\.\\w+\\)\\s*\\?\\s*initial\\.\\w+\\s*:\\s*\\[([^\\]]+)\\]`));
+    assert.ok(match, `could not find the ${name} default in src/index.js`);
+    const literal = `[${match[1].split(',').map((part) => part.trim()).join(', ')}]`;
+    for (const { file, text } of readmes) {
+      assert.ok(text.includes(literal), `${file} does not quote the ${name} default ${literal}`);
+    }
   }
 });
 

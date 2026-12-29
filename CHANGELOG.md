@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.86.15 - 2026-12-27
+
+- **The thinking-habit notice gets a ladder too.** `ticksMax` was a hard budget of two per session,
+  after which the notice went silent - the same silence 0.86.14 fixed for the thinking-language
+  notice. `ticksLadder` (default `[4, 10, 50, 200, 800, 3200, 12800, 51200]`, counted in offending
+  blocks) reopens a notice at each rung after the budget, and `ticksLadder: []` leaves the plain
+  budget in charge. The drift count is kept whether or not a notice is affordable.
+- **Two READMEs quoted the wrong `symbolLadder` default.** Both said `[10, 50, 200]` while the code
+  shipped `[4, 10, 50, 200, 800, 3200, 12800, 51200]`. Fixed in both, and a new selfcheck compares
+  every ladder default (`symbolLadder`, `languageLadder`, `ticksLadder`) against the literal both
+  READMEs quote, so the next source change cannot leave a stale quote behind.
+- A new selfcheck drives ten offending blocks through the thinking-habit check and asserts the
+  notices land at blocks 1, 2, 3 and 8.
+
 ## 0.86.14 - 2026-12-27
 
 - **The thinking-language notice no longer goes silent after three drifts.** `languageMax` was a hard

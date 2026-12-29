@@ -375,7 +375,9 @@ required - with no file at all the rules above are injected in English.
   "fast.", "brief.") in one thinking block is answered once on the next step. Quoted and
   parenthesised passages are stripped before the count, so a quotation is not read as an order.
   `ticksWindow` (default 10) is that notice's window: it reads consecutive paragraphs rather than
-  summing the whole block.
+  summing the whole block. Past the budget, `ticksLadder` (default
+  `[4, 10, 50, 200, 800, 3200, 12800, 51200]`, in offending blocks) reopens a notice at each rung,
+  like the symbol and language ladders; `ticksLadder: []` leaves the plain budget in charge.
 - Four more shape checks, each with a switch and a budget, all on by default: `scriptCheck` /
   `scriptCheckMax` (default 2) catches a Traditional/Simplified drift; `tailCheck` / `tailCheckMax`
   (default 1) catches a passage that stops on a bare word; `pressureCheck` / `pressureCheckMax`
@@ -476,7 +478,7 @@ edited.
 - The two levers share one per-turn record, so a single turn never pays for two extra steps: whichever
   fires first owns that turn.
 - Past the notice budget, the ladder keeps a long session honest: **`symbolLadder`** (default
-  `[10, 50, 200]`) is a list of totals at which a cumulative notice is sent even though the per-session
+  `[4, 10, 50, 200, 800, 3200, 12800, 51200]`) is a list of totals at which a cumulative notice is sent even though the per-session
   budget is spent, so the reminder becomes a function of how much has accumulated rather than of how many
   times it has been said. `symbolLadder: []` turns it off and leaves the plain budget in charge. The
   measurement is why it exists: one session's thinking reached 2230 of these code points while its last
